@@ -58,7 +58,9 @@ class QuizEditor extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Text('Quiz', style: TextStyle(color: Color(0xFFF5EBDA), fontWeight: FontWeight.bold)),
+            const Text('Quiz',
+                style: TextStyle(
+                    color: Color(0xFFF5EBDA), fontWeight: FontWeight.bold)),
             const SizedBox(width: 12),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -71,41 +73,52 @@ class QuizEditor extends StatelessWidget {
                 style: const TextStyle(color: Color(0xFFF5EBDA), fontSize: 11),
               ),
             ),
-            const Spacer(),
-            TextButton.icon(
-              onPressed: () {
-                questions.add(QuizQuestionData());
-                onChanged();
-              },
-              icon: const Icon(Icons.add, size: 16, color: Color(0xFFF5EBDA)),
-              label: const Text('Question', style: TextStyle(color: Color(0xFFF5EBDA))),
-            ),
+            if (questions.isNotEmpty) ...[
+              const Spacer(),
+              TextButton.icon(
+                onPressed: () {
+                  questions.add(QuizQuestionData());
+                  onChanged();
+                },
+                icon: const Icon(Icons.add, size: 16, color: Color(0xFFF5EBDA)),
+                label: const Text('Question',
+                    style: TextStyle(color: Color(0xFFF5EBDA))),
+              ),
+            ]
           ],
         ),
         const SizedBox(height: 8),
-        ReorderableListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: questions.length,
-          onReorderItem: (oldIndex, newIndex) {
-            final item = questions.removeAt(oldIndex);
-            questions.insert(newIndex, item);
-            onChanged();
-          },
-          itemBuilder: (context, index) {
-            final q = questions[index];
-            return _QuestionCard(
-              key: ValueKey('quiz-$index-${identityHashCode(q)}'),
-              index: index,
-              data: q,
-              onChanged: onChanged,
-              onDelete: () {
-                questions.removeAt(index);
-                onChanged();
-              },
-            );
-          },
-        ),
+        if (questions.isEmpty)
+          _QuestionEmptyState(
+            onAddQuestion: () {
+              questions.add(QuizQuestionData());
+              onChanged();
+            },
+          )
+        else
+          ReorderableListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: questions.length,
+            onReorderItem: (oldIndex, newIndex) {
+              final item = questions.removeAt(oldIndex);
+              questions.insert(newIndex, item);
+              onChanged();
+            },
+            itemBuilder: (context, index) {
+              final q = questions[index];
+              return _QuestionCard(
+                key: ValueKey('quiz-$index-${identityHashCode(q)}'),
+                index: index,
+                data: q,
+                onChanged: onChanged,
+                onDelete: () {
+                  questions.removeAt(index);
+                  onChanged();
+                },
+              );
+            },
+          ),
       ],
     );
   }
@@ -140,7 +153,9 @@ class _QuestionCard extends StatelessWidget {
               children: [
                 const Icon(Icons.drag_handle, color: Colors.grey, size: 18),
                 const SizedBox(width: 8),
-                Text('Q${index + 1}', style: const TextStyle(color: Color(0xFFF5EBDA), fontWeight: FontWeight.bold)),
+                Text('Q${index + 1}',
+                    style: const TextStyle(
+                        color: Color(0xFFF5EBDA), fontWeight: FontWeight.bold)),
                 const Spacer(),
                 SizedBox(
                   width: 80,
@@ -151,7 +166,8 @@ class _QuestionCard extends StatelessWidget {
                       labelText: 'XP',
                       isDense: true,
                       border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      contentPadding:
+                          EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                     ),
                     keyboardType: TextInputType.number,
                     onChanged: (v) {
@@ -162,7 +178,8 @@ class _QuestionCard extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: onDelete,
-                  icon: const Icon(Icons.delete_outline, color: Colors.grey, size: 18),
+                  icon: const Icon(Icons.delete_outline,
+                      color: Colors.grey, size: 18),
                 ),
               ],
             ),
@@ -195,7 +212,8 @@ class _QuestionCard extends StatelessWidget {
                       tooltip: 'Bonne réponse',
                       icon: Icon(
                         isCorrect ? Icons.check_circle : Icons.circle_outlined,
-                        color: isCorrect ? const Color(0xFF10B981) : Colors.grey,
+                        color:
+                            isCorrect ? const Color(0xFF10B981) : Colors.grey,
                         size: 20,
                       ),
                     ),
@@ -223,7 +241,8 @@ class _QuestionCard extends StatelessWidget {
                           }
                           onChanged();
                         },
-                        icon: const Icon(Icons.close, size: 16, color: Colors.grey),
+                        icon: const Icon(Icons.close,
+                            size: 16, color: Colors.grey),
                       ),
                   ],
                 ),
@@ -235,7 +254,8 @@ class _QuestionCard extends StatelessWidget {
                 onChanged();
               },
               icon: const Icon(Icons.add, size: 14, color: Colors.grey),
-              label: const Text('Option', style: TextStyle(color: Colors.grey, fontSize: 12)),
+              label: const Text('Option',
+                  style: TextStyle(color: Colors.grey, fontSize: 12)),
             ),
             TextFormField(
               initialValue: data.explanation,
@@ -296,11 +316,13 @@ class _QuizPreviewState extends State<QuizPreview> {
         Row(
           children: [
             const Text('Quiz — mode apprenant',
-                style: TextStyle(color: Color(0xFFF5EBDA), fontWeight: FontWeight.bold)),
+                style: TextStyle(
+                    color: Color(0xFFF5EBDA), fontWeight: FontWeight.bold)),
             const Spacer(),
             if (_submitted)
               Text('Score : $_score / $_maxXp XP',
-                  style: const TextStyle(color: Color(0xFF10B981), fontWeight: FontWeight.bold)),
+                  style: const TextStyle(
+                      color: Color(0xFF10B981), fontWeight: FontWeight.bold)),
           ],
         ),
         const SizedBox(height: 12),
@@ -314,7 +336,9 @@ class _QuizPreviewState extends State<QuizPreview> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(q.question, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                  Text(q.question,
+                      style: const TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   ...List.generate(q.choices.length, (ci) {
                     final selected = _answers[qi] == ci;
@@ -335,16 +359,25 @@ class _QuizPreviewState extends State<QuizPreview> {
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: border ?? (selected ? const Color(0xFFF5EBDA) : const Color(0xFF2A2A2A))),
-                          color: selected ? const Color(0xFFF5EBDA).withValues(alpha: 0.08) : null,
+                          border: Border.all(
+                              color: border ??
+                                  (selected
+                                      ? const Color(0xFFF5EBDA)
+                                      : const Color(0xFF2A2A2A))),
+                          color: selected
+                              ? const Color(0xFFF5EBDA).withValues(alpha: 0.08)
+                              : null,
                         ),
-                        child: Text(q.choices[ci], style: const TextStyle(color: Colors.white70)),
+                        child: Text(q.choices[ci],
+                            style: const TextStyle(color: Colors.white70)),
                       ),
                     );
                   }),
                   if (_submitted && q.explanation.isNotEmpty) ...[
                     const SizedBox(height: 6),
-                    Text(q.explanation, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                    Text(q.explanation,
+                        style:
+                            const TextStyle(color: Colors.grey, fontSize: 12)),
                   ],
                 ],
               ),
@@ -367,11 +400,66 @@ class _QuizPreviewState extends State<QuizPreview> {
                 _answers.clear();
                 _submitted = false;
               }),
-              child: const Text('Rejouer', style: TextStyle(color: Colors.grey)),
+              child:
+                  const Text('Rejouer', style: TextStyle(color: Colors.grey)),
             ),
           ],
         ),
       ],
+    );
+  }
+}
+
+class _QuestionEmptyState extends StatelessWidget {
+  const _QuestionEmptyState({required this.onAddQuestion});
+
+  final VoidCallback onAddQuestion;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1A1A1A),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFF2A2A2A)),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.quiz_outlined,
+            size: 32,
+            color: const Color(0xFFF5EBDA).withValues(alpha: 0.4),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Aucune question dans ce chapitre',
+            style: TextStyle(
+              color: Colors.white70,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Ajoutez un quiz pour valider les acquis et attribuer des XP.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.grey, fontSize: 12, height: 1.4),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: onAddQuestion,
+            icon: const Icon(Icons.add, size: 16),
+            label: const Text('Créer une question'),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFF5EBDA),
+              foregroundColor: Colors.black,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
