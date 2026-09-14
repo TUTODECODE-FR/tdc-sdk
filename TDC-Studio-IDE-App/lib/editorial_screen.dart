@@ -780,7 +780,7 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
         Expanded(
           child: ReorderableListView.builder(
             key: ValueKey('form-$_formEpoch'),
-            // buildDefaultDragHandles: false,
+            buildDefaultDragHandles: false,
             padding: const EdgeInsets.all(20),
             header: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
