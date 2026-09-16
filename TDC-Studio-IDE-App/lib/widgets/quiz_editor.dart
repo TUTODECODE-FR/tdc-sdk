@@ -4,8 +4,10 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:uuid/uuid.dart';
 
 class QuizQuestionData {
+  final String id;
   String question;
   List<String> choices;
   int correctIndex;
@@ -13,14 +15,17 @@ class QuizQuestionData {
   int xp;
 
   QuizQuestionData({
+    String? id,
     this.question = '',
     List<String>? choices,
     this.correctIndex = 0,
     this.explanation = '',
     this.xp = 10,
-  }) : choices = choices ?? ['', '', ''];
+  })  : id = id ?? const Uuid().v4(),
+        choices = choices ?? ['', '', ''];
 
   Map<String, dynamic> toMap() => {
+        'id': id,
         'question': question,
         'choices': List<String>.from(choices),
         'correctIndex': correctIndex,
@@ -30,6 +35,7 @@ class QuizQuestionData {
 
   factory QuizQuestionData.fromMap(Map<String, dynamic> map) {
     return QuizQuestionData(
+      id: map['id'] as String?,
       question: map['question'] as String? ?? '',
       choices: List<String>.from((map['choices'] as List?) ?? ['', '', '']),
       correctIndex: map['correctIndex'] as int? ?? 0,
@@ -98,6 +104,7 @@ class QuizEditor extends StatelessWidget {
         else
           ReorderableListView.builder(
             shrinkWrap: true,
+            buildDefaultDragHandles: false,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: questions.length,
             onReorderItem: (oldIndex, newIndex) {
@@ -108,7 +115,7 @@ class QuizEditor extends StatelessWidget {
             itemBuilder: (context, index) {
               final q = questions[index];
               return _QuestionCard(
-                key: ValueKey('quiz-$index-${identityHashCode(q)}'),
+                key: ValueKey('quiz-${q.id}'),
                 index: index,
                 data: q,
                 onChanged: onChanged,
@@ -151,7 +158,14 @@ class _QuestionCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.drag_handle, color: Colors.grey, size: 18),
+                ReorderableDragStartListener(
+                  index: index,
+                  child: const Icon(
+                    Icons.drag_handle,
+                    color: Colors.grey,
+                    size: 18,
+                  ),
+                ),
                 const SizedBox(width: 8),
                 Text('Q${index + 1}',
                     style: const TextStyle(
