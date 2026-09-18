@@ -1019,7 +1019,7 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
   Widget _buildModuleCard(int index) {
     final m = _modules[index];
     return Card(
-      key: ValueKey('${m.id}-$index'),
+      key: ValueKey(m.id),
       color: const Color(0xFF1E1E1E),
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
