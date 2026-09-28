@@ -2,7 +2,7 @@
 
 GitLab est la **source de vérité** (MR, validation, tags). GitHub sert uniquement aux **builds multi-OS** (Linux, Windows, macOS) via GitHub Actions — **aucun `flutter build linux/windows/macos` sur les runners GitLab**.
 
-**Quota Actions storage** : le forfait gratuit inclut ~2 Go d’artefacts/caches (distinct des minutes). Ne pas ajouter de workflows MR validate sur GitHub tant que le compte perso / org est saturé ; préférer nettoyer artefacts/caches ([billing](https://github.com/settings/billing)) ou migrer les releases vers l’org `TUTODECODE-FR` si un plan payant existe. Le stage MR `gate`/`validate` reste sur GitLab.
+**Quota Actions storage** : le forfait gratuit inclut ~2 Go d’artefacts/caches (distinct des minutes). Les builds Flutter multi-OS restent dans `release.yml`, déclenché par un tag. Les workflows Dependabot, CodeQL, Gitleaks, Scorecard et la revue de dépendances tournent sur GitHub pour les robots de sécurité. Ils n’uploadent pas d’artefacts de build. Le stage MR `gate`/`validate` reste sur GitLab.
 
 ## Flux automatique : merge MR → release
 
