@@ -1,6 +1,9 @@
 name: DCO
 
 on:
+  push:
+    branches:
+      - "**"
   pull_request:
 
 permissions:
@@ -19,10 +22,21 @@ jobs:
       - name: Check Signed-off-by
         run: |
           set -eu
-          base="${{ github.event.pull_request.base.sha }}"
-          head="${{ github.event.pull_request.head.sha }}"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+            head="${{ github.event.pull_request.head.sha }}"
+          else
+            git fetch origin main
+            base="origin/main"
+            head="HEAD"
+          fi
           missing=0
-          for commit in $(git rev-list "${base}..${head}"); do
+          commits=$(git rev-list "${base}..${head}" || true)
+          if [ -z "$commits" ]; then
+            echo "No commits to check."
+            exit 0
+          fi
+          for commit in $commits; do
             if ! git log -1 --format=%B "$commit" | grep -q "Signed-off-by:"; then
               echo "Missing Signed-off-by: $commit"
               missing=1
