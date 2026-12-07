@@ -1,19 +1,25 @@
 <div align="center">
 
-<img src="TDClogo.png" width="120" height="120" alt="Logo TDC Studio">
+<a href="https://tutodecode.org"><img src="TDClogo.png" width="112" height="112" alt="TDC Studio"></a>
 
-<h1>TDC Studio et TDC-SDK</h1>
+<h1>TUTODECODE / TDC Studio</h1>
 
-<p>Outils libres pour écrire des cours et des questionnaires au format <code>.tdc</code>,<br>
-puis les ouvrir dans <a href="https://github.com/TUTODECODE-FR/T2DECODE">T2DECODE</a>.</p>
+<p><strong>Apprendre. Construire. Comprendre.</strong></p>
+
+<p>Éditeur et outils libres pour écrire des cours et des questionnaires au format <code>.tdc</code> (TUTODECODE Script), puis les ouvrir dans <a href="https://github.com/TUTODECODE-FR/T2DECODE">T2DECODE</a>.</p>
 
 <p>
-<a href="https://github.com/TUTODECODE-FR/tdc-sdk/releases/latest"><img src="https://img.shields.io/github/v/release/TUTODECODE-FR/tdc-sdk?style=flat-square" alt="Dernière version"></a>
-<a href="LICENSE"><img src="https://img.shields.io/github/license/TUTODECODE-FR/tdc-sdk?style=flat-square" alt="Licence"></a>
-<a href="https://liberapay.com/tutodecode/donate"><img src="https://img.shields.io/liberapay/receives/tutodecode.svg?style=flat-square&label=Liberapay" alt="Liberapay"></a>
+<a href="https://github.com/TUTODECODE-FR/tdc-sdk/releases/latest"><img src="https://img.shields.io/github/v/release/TUTODECODE-FR/tdc-sdk?style=flat-square&labelColor=000000&color=F5EBDA" alt="Dernière version"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/TUTODECODE-FR/tdc-sdk?style=flat-square&labelColor=000000&color=F5EBDA" alt="Licence"></a>
 </p>
 
-<p><a href="https://tutodecode.org/telecharger#tdc-studio"><strong>Télécharger</strong></a> · <a href="https://tutodecode.org/projets#tdc-studio">Présentation</a> · <a href="TDC_SPEC.md">Spécification .tdc</a> · <a href="#contribuer">Contribuer</a></p>
+<p>
+<a href="https://tutodecode.org">tutodecode.org</a> ·
+<a href="https://tutodecode.org/projets/tdc-studio/">TDC Studio</a> ·
+<a href="https://github.com/TUTODECODE-FR/tdc-sdk/releases">Releases</a> ·
+<a href="TDC_SPEC.md">Spécification .tdc</a> ·
+<a href="#contribuer">Contribuer</a>
+</p>
 
 </div>
 
@@ -124,6 +130,14 @@ TUTODECODE est une association à but non lucratif. Les dons servent à financer
 
 Logiciel libre sous licence [GNU GPL v3](LICENSE).
 
-Édité par l'association TUTODECODE (loi 1901, SIREN 102 763 133, RNA W134011896, Saint-Victoret), présidée par Maxime MARTIN CIVET. Site : [tutodecode.org](https://tutodecode.org) · Contact : [tutodecode.org/contact](https://tutodecode.org/contact)
-
 Dépôt principal : GitHub. Miroir : [GitLab](https://gitlab.com/tutodecode-org/tdc-sdk).
+
+---
+
+<div align="center">
+<sub>
+© 2026 Association TUTODECODE · loi 1901 · SIREN 102 763 133 · RNA W134011896 · Saint-Victoret (13)<br>
+Fondée et présidée par Maxime MARTIN CIVET · <a href="https://tutodecode.org">tutodecode.org</a> · <a href="https://github.com/TUTODECODE-FR">GitHub</a><br>
+<strong>Apprendre. Construire. Comprendre.</strong>
+</sub>
+</div>
