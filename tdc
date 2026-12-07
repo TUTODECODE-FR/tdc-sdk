@@ -10,6 +10,9 @@ import sys
 import re
 import json
 import argparse
+import os
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "scripts"))
 
 def check_tdc_file(filepath):
     print(f"🔍 Audit de syntaxe .TDC : {filepath}")
@@ -109,6 +112,31 @@ def convert_json_to_tdc(json_filepath, output_filepath=None):
     else:
         print(result)
 
+def run_signature_command(args):
+    try:
+        import tdcsig
+    except ImportError as exc:
+        print(f"❌ Module 'cryptography' >= 44 requis (pip install cryptography) : {exc}", file=sys.stderr)
+        return 2
+    try:
+        if args.command == "keygen":
+            ed_pub, pq_pub = tdcsig.generate_keys(args.base)
+            with open(args.base + ".mldsa87.pub", "w", encoding="utf-8") as f:
+                f.write(pq_pub + "\n")
+            print(f"Clé publique Ed25519   : {ed_pub}")
+            print(f"Clé publique ML-DSA-87 : {args.base}.mldsa87.pub ({len(pq_pub) // 2} octets)")
+        elif args.command == "sign":
+            out = tdcsig.sign_file(args.file, args.key, args.pq_key, args.issued, args.output)
+            print(f"✅ Signature écrite : {out}")
+        else:
+            doc = tdcsig.verify_file(args.file, args.pub, args.pq_pub, args.require_pq, args.sig)
+            pq = "Ed25519 + ML-DSA-87" if args.pq_pub and "sig_pq" in doc else "Ed25519 seule"
+            print(f"✅ Signature valide ({pq}), version {doc['issued']}")
+        return 0
+    except (tdcsig.SignatureError, OSError, ValueError) as exc:
+        print(f"❌ {exc}", file=sys.stderr)
+        return 1
+
 def main():
     parser = argparse.ArgumentParser(description="TUTODECODE Script (.tdc) CLI Tool")
     subparsers = parser.add_subparsers(dest="command")
@@ -120,7 +148,26 @@ def main():
     convert_parser.add_argument("file", help="Chemin du fichier JSON")
     convert_parser.add_argument("-o", "--output", help="Fichier de sortie .tdc")
 
+    keygen_parser = subparsers.add_parser("keygen", help="Crée une paire de clés Ed25519 + ML-DSA-87 (0600)")
+    keygen_parser.add_argument("base", help="Préfixe des fichiers : <base>.ed25519.key et <base>.mldsa87.key")
+
+    sign_parser = subparsers.add_parser("sign", help="Signe un fichier (signature détachée <fichier>.sig.json)")
+    sign_parser.add_argument("file", help="Fichier à signer (.tdc)")
+    sign_parser.add_argument("--key", required=True, help="Clé privée Ed25519 (ed25519:<graine>)")
+    sign_parser.add_argument("--pq-key", help="Clé privée ML-DSA-87 (mldsa87:<graine>) : ajoute sig_pq")
+    sign_parser.add_argument("--issued", type=int, help="Date unix (version) ; défaut : maintenant")
+    sign_parser.add_argument("-o", "--output", help="Fichier de signature ; défaut : <fichier>.sig.json")
+
+    verify_parser = subparsers.add_parser("verify", help="Vérifie la signature détachée d'un fichier")
+    verify_parser.add_argument("file", help="Fichier signé")
+    verify_parser.add_argument("--pub", required=True, help="Clé publique Ed25519 (hex ou @fichier)")
+    verify_parser.add_argument("--pq-pub", help="Clé publique ML-DSA-87 (hex ou @fichier)")
+    verify_parser.add_argument("--require-pq", action="store_true", help="Refuse une signature sans sig_pq valide")
+    verify_parser.add_argument("--sig", help="Fichier de signature ; défaut : <fichier>.sig.json")
+
     args = parser.parse_args()
+    if args.command in ("keygen", "sign", "verify"):
+        sys.exit(run_signature_command(args))
     if args.command == "check":
         success = check_tdc_file(args.file)
         sys.exit(0 if success else 1)

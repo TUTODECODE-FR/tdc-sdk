@@ -108,6 +108,19 @@ volunteer_claim_validate:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: on_success
 
+# Signatures hybrides Ed25519 + ML-DSA-87 (tdc keygen/sign/verify).
+tdc_signature_tests:
+  stage: validate
+  image: python:3.12-alpine
+  script:
+    - pip install --no-cache-dir "cryptography>=46"
+    - python3 -m unittest scripts/test_tdcsig.py -v
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: on_success
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+
 test_and_analyze:
   stage: validate
   script:
