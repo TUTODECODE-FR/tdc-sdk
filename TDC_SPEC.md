@@ -186,3 +186,27 @@ Si vous préférez créer vos cours dans un éditeur externe (VS Code, Neovim, S
   python3 tools/tdc_cli.py json2tdc courses.json -o courses.tdc
   ```
 
+
+## 7. Signature des fichiers `.tdc` (Ed25519 + ML-DSA-87)
+
+Un fichier de cours distribué (par exemple `cours.tdc` publié via T2C Phantom) est accompagné d'une **signature détachée** `<fichier>.sig.json`. T2DECODE refuse un fichier modifié, mal signé ou plus ancien que celui déjà installé.
+
+```json
+{"file": "cours.tdc", "sha256": "<hex>", "size": 12345, "issued": 1765100000,
+ "sig": "<Ed25519, hex>", "sig_pq": "<ML-DSA-87, hex>"}
+```
+
+- Octets signés (les deux algorithmes signent les **mêmes** octets) : `t2c/cours/v1\n<sha256>\n<taille>\n<issued>`.
+- `issued` (date unix) sert de numéro de version : un retour arrière est refusé.
+- `sig_pq` est une signature ML-DSA-87 (FIPS 204) avec le contexte `t2c/hybrid/ed25519+mldsa87/v1`, comme T2C Phantom. Elle protège contre un futur ordinateur quantique capable de casser Ed25519.
+- Règles de vérification (identiques au Go) : sans clé publique ML-DSA configurée, `sig_pq` est ignorée ; avec une clé, une `sig_pq` présente doit être valide ; `--require-pq` rend `sig_pq` obligatoire (empêche de la retirer pour revenir à Ed25519 seule).
+
+Commandes (nécessitent `pip install "cryptography>=46"`, OpenSSL 3.5+) :
+
+```bash
+./tdc keygen test               # test.ed25519.key, test.mldsa87.key (0600), test.mldsa87.pub
+./tdc sign cours.tdc --key test.ed25519.key --pq-key test.mldsa87.key
+./tdc verify cours.tdc --pub <hex Ed25519> --pq-pub @test.mldsa87.pub --require-pq
+```
+
+Les fichiers de clés (`ed25519:<graine>`, `mldsa87:<graine>`) ont le même format que T2C Phantom (`scripts/pqkeygen`). `keygen` sert aux tests et aux bénévoles : la **clé racine** de TUTODECODE reste hors ligne et signe avec `t2c-serv`.
