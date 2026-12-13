@@ -14,7 +14,7 @@ _SCRIPTS = Path(__file__).resolve().parent
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
-from volunteer_claim_apply import (  # noqa: E402
+from volunteer_claim_apply import (
     Claim,
     IssueSnapshot,
     collision_message,

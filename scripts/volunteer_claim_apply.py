@@ -283,7 +283,7 @@ class GitlabClient:
     def get_issue(self, iid: int) -> IssueSnapshot:
         data = self.request("GET", f"/issues/{iid}")
         if not isinstance(data, dict):
-            raise RuntimeError(f"Unexpected issue payload for #{iid}")
+            raise RuntimeError(f"Unexpected issue payload for #{iid}")  # noqa: TRY004 -- erreur d'API, attrapée comme RuntimeError par l'appelant
         assignees: list[str] = []
         for a in data.get("assignees") or []:
             if isinstance(a, dict) and a.get("username"):

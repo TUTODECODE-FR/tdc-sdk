@@ -73,14 +73,15 @@ def scan_files(root_dir):
                         for m in matches:
                             matched_str = m.group(0)
                             # Check exemptions for HTTP
-                            if "http://" in matched_str.lower():
-                                if any(exempt in matched_str.lower() for exempt in ALLOWED_HTTP_EXEMPTIONS):
-                                    continue
+                            if "http://" in matched_str.lower() and any(
+                                exempt in matched_str.lower() for exempt in ALLOWED_HTTP_EXEMPTIONS
+                            ):
+                                continue
                             
                             rel_path = os.path.relpath(filepath, root_dir)
                             line_num = content[:m.start()].count('\n') + 1
                             violations.append(f"{rel_path}:{line_num} -> {desc} ({matched_str})")
-                except Exception as e:
+                except OSError as e:  # lecture impossible (droits, lien cassé) ; le reste doit faire échouer l'audit
                     print(f"⚠️ Warning: Could not read {filepath}: {e}")
 
     return violations, checked_files
