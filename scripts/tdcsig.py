@@ -160,9 +160,9 @@ def verify_bytes(data, doc, ed_pub, pq_pub=None, require_pq=False):
         if require_pq:
             raise SignatureError("clé publique ML-DSA-87 requise")
         return  # stage 1: PQ key not deployed, sig_pq ignored
+    if not isinstance(sig_pq, str):
+        raise SignatureError("signature post-quantique invalide")
     try:
-        if not isinstance(sig_pq, str):
-            raise ValueError
         pq_sig = bytes.fromhex(sig_pq)
         if len(pq_sig) != PQ_SIG_SIZE or len(pq_pub) != PQ_PUB_SIZE:
             raise ValueError

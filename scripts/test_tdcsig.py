@@ -14,8 +14,9 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-import tdcsig  # noqa: E402
-from cryptography.hazmat.primitives.asymmetric import ed25519, mldsa  # noqa: E402
+import tdcsig
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric import ed25519, mldsa
 
 DATA = b'course "demo" {\n  title "Demo"\n}\n'
 
@@ -66,7 +67,7 @@ class HybridSignatureTest(unittest.TestCase):
         msg = tdcsig.sig_message(self.doc["sha256"], self.doc["size"], self.doc["issued"])
         sig = bytes.fromhex(self.doc["sig_pq"])
         self.pq.public_key().verify(sig, msg, tdcsig.PQ_CONTEXT)
-        with self.assertRaises(Exception):
+        with self.assertRaises(InvalidSignature):
             self.pq.public_key().verify(sig, msg)  # no context -> must fail
 
     def test_bool_size_rejected(self):
@@ -95,7 +96,7 @@ class KeyFileAndCliTest(unittest.TestCase):
             for suffix in (".ed25519.key", ".mldsa87.key"):
                 self.assertEqual(os.stat(base + suffix).st_mode & 0o777, 0o600)
             # keygen must never overwrite.
-            self.assertNotEqual(subprocess.run(cli + ["keygen", base], capture_output=True).returncode, 0)
+            self.assertNotEqual(subprocess.run(cli + ["keygen", base], capture_output=True, check=False).returncode, 0)
 
             course = os.path.join(d, "demo.tdc")
             with open(course, "wb") as f:
@@ -104,11 +105,11 @@ class KeyFileAndCliTest(unittest.TestCase):
                                   "--pq-key", base + ".mldsa87.key"], check=True, capture_output=True)
             verify = cli + ["verify", course, "--pub", ed_pub, "--pq-pub", "@" + base + ".mldsa87.pub",
                             "--require-pq"]
-            self.assertEqual(subprocess.run(verify, capture_output=True).returncode, 0)
+            self.assertEqual(subprocess.run(verify, capture_output=True, check=False).returncode, 0)
 
             with open(course, "ab") as f:
                 f.write(b"#")
-            self.assertEqual(subprocess.run(verify, capture_output=True).returncode, 1)
+            self.assertEqual(subprocess.run(verify, capture_output=True, check=False).returncode, 1)
 
     def test_world_readable_key_refused(self):
         with tempfile.TemporaryDirectory() as d:
