@@ -5,3 +5,17 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: pub
+    directory: /TDC-Studio-IDE-App
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: npm
+    directory: /vscode-tdc
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

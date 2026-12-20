@@ -23,7 +23,12 @@ jobs:
   build-linux:
     name: Build Linux Desktop
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
+      - name: Durcir le runner (audit des connexions sortantes)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -52,6 +57,7 @@ jobs:
   build-windows:
     name: Build Windows Desktop
     runs-on: windows-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -75,6 +81,7 @@ jobs:
   build-macos:
     name: Build macOS Desktop
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -106,6 +113,7 @@ jobs:
     name: Publish Multi-OS GitHub Release
     needs: [build-linux, build-windows, build-macos]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write # créer la release GitHub
@@ -113,6 +121,10 @@ jobs:
       run:
         working-directory: .
     steps:
+      - name: Durcir le runner (audit des connexions sortantes)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
