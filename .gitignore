@@ -15,3 +15,7 @@ build/
 
 # Generated SBOM artifacts
 sbom-*.json
+
+# Python
+__pycache__/
+*.pyc
