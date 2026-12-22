@@ -1,7 +1,15 @@
-# Propose chaque semaine la mise à jour des actions GitHub épinglées par empreinte de commit.
+# Propose chaque semaine la mise à jour des actions GitHub (épinglées par empreinte de commit), des paquets pub et npm.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: pub
+    directory: /TDC-Studio-IDE-App
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /vscode-tdc
     schedule:
       interval: weekly
