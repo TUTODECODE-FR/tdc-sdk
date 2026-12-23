@@ -1,49 +1,46 @@
-# 🎨 Extension VS Code : TUTODECODE Script (`.tdc`)
+# Extension VS Code : TUTODECODE Script (`.tdc`)
 
-[![Version](https://img.shields.io/badge/version-1.0.1-blue.svg)]()
+[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)]()
 [![DSL Version](https://img.shields.io/badge/TDC--DSL-v2.0-emerald.svg)](https://gitlab.com/tutodecode-org/tdc-sdk)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
-Extension officielle pour la création et l'édition de cours au format souverain **`.tdc` (TUTODECODE Course DSL v2)**.
+Extension pour éditer les cours au format **`.tdc` (TUTODECODE Course DSL v2)**.
 
-Elle active automatiquement la coloration syntaxique, l'autocomplétion intelligente des blocs et des snippets de productivité pour concevoir des cours, des labs et des QCM interactifs.
+Elle fournit la coloration syntaxique, des diagnostics, une aide au survol, des snippets et une commande pour ouvrir le fichier dans TDC Studio.
 
 ---
 
-## 🚀 Démarrage Rapide (En 3 étapes)
+## Démarrage rapide
 
 ### 1. Créez un fichier `.tdc`
-- Dans VS Code, faites **Fichier $\rightarrow$ Nouveau fichier...** (`Ctrl + N` ou `Cmd + N`).
+- Dans VS Code, faites **Fichier > Nouveau fichier** (`Ctrl + N` ou `Cmd + N`).
 - Enregistrez-le sous le nom **`mon_premier_cours.tdc`**.
 
-### 2. Utilisez les Snippets magiques
-- Dans votre fichier vide, tapez simplement :
+### 2. Insérez un squelette de cours
+- Dans le fichier vide, tapez :
   ```
-  tdc-course
+  course
   ```
-- Appuyez sur **`Tab`** ou **`Entrée`** : le squelette complet d'un cours avec métadonnées, chapitre et QCM s'insère automatiquement avec la coloration syntaxique !
+- Appuyez sur **`Tab`** ou **`Entrée`** : le squelette d'un cours avec métadonnées, module et QCM est inséré.
 
-### 3. Rédigez vos chapitres et QCM
-- Déplacez-vous avec la touche `Tab` pour remplir le titre, la catégorie, le contenu Markdown et vos questions.
+### 3. Rédigez les modules et les QCM
+- Passez d'un champ à l'autre avec `Tab` pour renseigner le titre, la catégorie, le contenu Markdown et les questions.
 
 ---
 
-## ⚡ Liste des Snippets Disponibles
+## Snippets disponibles
 
 Tapez le préfixe puis appuyez sur `Tab` :
 
 | Préfixe | Description |
 | :--- | :--- |
-| **`tdc-course`** | Génère la structure complète d'un cours `.tdc` avec métadonnées et un premier module. |
-| **`tdc-module`** | Insère un nouveau chapitre / module avec durée et bloc Markdown `""" ... """`. |
-| **`tdc-quiz`** | Insère un bloc d'évaluation interactif `quiz { ... }`. |
-| **`tdc-question`** | Insère une question QCM avec options, bonne réponse (`correctAnswer`) et explication. |
-| **`tdc-codeblock`** | Insère un bloc de code exécutable ou un lab interactif. |
-| **`tdc-category-custom`** | Déclare une catégorie personnalisée (`category custom "id" { ... }`). |
+| **`course`** | Structure d'un cours `.tdc` avec métadonnées, un premier module et une question. |
+| **`module`** | Nouveau module avec durée et bloc Markdown `""" ... """`. |
+| **`question`** | Question de QCM avec bonne réponse (`+`), mauvaise réponse (`-`) et explication. |
 
 ---
 
-## 📄 Exemple Complet de Fichier `.tdc`
+## Exemple de fichier `.tdc`
 
 ```tdc
 category custom "devops" {
@@ -53,8 +50,8 @@ category custom "devops" {
 }
 
 course "ansible-automation" {
-  title: "Ansible : Automatisation d'Infrastructure"
-  description: "Déployez et configurez vos parcs de serveurs en quelques playbooks YAML souverains."
+  title: "Ansible : automatisation d'infrastructure"
+  description: "Déploiement et configuration de serveurs avec des playbooks YAML."
   category: devops
   accent: mint
   level: intermediate
@@ -74,9 +71,11 @@ Ansible permet l'automatisation sans agent (*agentless*) via OpenSSH.
 
     quiz {
       question "Quel protocole utilise Ansible par défaut pour se connecter aux nœuds ?" {
-        options: ["SSH", "Telnet", "RDP", "SNMP"]
-        correctAnswer: 0
-        explanation: "Ansible est agentless et s'appuie nativement sur OpenSSH."
+        + "SSH"
+        - "Telnet"
+        - "RDP"
+        - "SNMP"
+        explanation: "Ansible est agentless et s'appuie sur OpenSSH."
       }
     }
   }
@@ -85,26 +84,23 @@ Ansible permet l'automatisation sans agent (*agentless*) via OpenSSH.
 
 ---
 
-## 🔍 Validation en Terminal (`tdc CLI`)
+## Validation en terminal (CLI `tdc`)
 
-Une fois votre cours rédigé, validez sa conformité en ouvrant le terminal intégré de VS Code (`Ctrl + \``) :
+La CLI `tdc` se trouve à la racine du dépôt tdc-sdk. Depuis le terminal intégré de VS Code :
 
 ```bash
-# Vérifier la syntaxe et la conformité
+# Vérifier la syntaxe
 ./tdc check mon_premier_cours.tdc
-
-# Extraire les métadonnées et la signature
-./tdc info mon_premier_cours.tdc
 ```
 
 ---
 
-## 🌐 Liens Utiles & Communauté
+## Liens
 
-- 📖 **Documentation & Spécification complète** : [TDC_SPEC.md](https://gitlab.com/tutodecode-org/tdc-sdk/-/blob/main/TDC_SPEC.md)
-- 🦊 **Dépôt GitLab TDC-SDK** : [https://gitlab.com/tutodecode-org/tdc-sdk](https://gitlab.com/tutodecode-org/tdc-sdk)
-- 💖 **Soutenir le projet** : [https://liberapay.com/tutodecode/donate](https://liberapay.com/tutodecode/donate)
-- 🏢 **Site Officiel** : [https://tutodecode.org](https://tutodecode.org)
+- **Documentation & Spécification complète** : [TDC_SPEC.md](https://gitlab.com/tutodecode-org/tdc-sdk/-/blob/main/TDC_SPEC.md)
+- **Dépôt GitLab TDC-SDK** : [https://gitlab.com/tutodecode-org/tdc-sdk](https://gitlab.com/tutodecode-org/tdc-sdk)
+- **Soutenir le projet** : [https://liberapay.com/tutodecode/donate](https://liberapay.com/tutodecode/donate)
+- **Site** : [https://tutodecode.org](https://tutodecode.org)
 
 ---
 

@@ -83,8 +83,8 @@ def resolve_app_root(root_dir):
 def main():
     root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     app_dir = resolve_app_root(root_dir)
-    print("🛡️ Running TDC Studio Binary & Platform Hardening Audit...")
-    print(f"📂 App root: {app_dir}")
+    print("Running TDC Studio Binary & Platform Hardening Audit...")
+    print(f"App root: {app_dir}")
 
     manifest_path = os.path.join(app_dir, 'android/app/src/main/AndroidManifest.xml')
     entitlements_release = os.path.join(app_dir, 'macos/Runner/Release.entitlements')
@@ -98,12 +98,12 @@ def main():
     all_issues.extend(check_cmake_hardening(linux_cmake))
 
     if all_issues:
-        print("\n❌ Hardening Issues Found:")
+        print("\nHardening Issues Found:")
         for issue in all_issues:
             print(f"  - {issue}")
         sys.exit(1)
     else:
-        print("✅ Platform Hardening Verified: Android, macOS and Linux security gates passed 100%!")
+        print("Platform hardening audit passed (Android, macOS, Linux).")
 
 if __name__ == "__main__":
     main()

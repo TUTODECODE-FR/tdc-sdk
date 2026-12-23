@@ -1,13 +1,13 @@
-# 📜 Spécification Officielle du Langage TUTODECODE Script (`.tdc`)
-**Standard Pédagogique Souverain v1.0 — Association TUTODECODE**
+# Spécification Officielle du Langage TUTODECODE Script (`.tdc`)
+**Spécification v1.0, Association TUTODECODE**
 
-Le langage **TUTODECODE Script (`.tdc`)** est un langage dédié (DSL — *Domain Specific Language*) conçu spécifiquement pour la rédaction de cours techniques, de laboratoires virtuels et de QCMs interactifs.
+Le langage **TUTODECODE Script (`.tdc`)** est un langage dédié (DSL, *Domain Specific Language*) pour rédiger des cours techniques, des laboratoires et des QCM.
 
-Il remplace avantageusement le format JSON en éliminant la verbosité, la gestion complexe des guillemets et l'échappement manuel des caractères Markdown. Il est optimisé pour être rédigé facilement par des humains et généré avec une précision absolue par des modèles d'IA (LLMs, Ollama, GPT, Claude, Gemini).
+Par rapport au format JSON, il évite l'échappement des guillemets et des caractères Markdown. Il est conçu pour être écrit à la main ou généré par un modèle de langage.
 
 ---
 
-## 📑 Sommaire
+## Sommaire
 1. [Grammaire & Syntaxe EBNF](#1-grammaire--syntaxe-ebnf)
 2. [Structure d'un Fichier `.tdc`](#2-structure-dun-fichier-tdc)
 3. [Composants & Blocs](#3-composants--blocs)
@@ -38,12 +38,12 @@ List            ::= '[' Ident (',' Ident)* ']'
 
 Un fichier `.tdc` est composé d'au moins un bloc principal `course "id" { ... }`.
 
-### 📌 En-tête du Cours (`CourseHeader`)
+### En-tête du Cours (`CourseHeader`)
 
 | Clé | Type | Description | Valeurs Acceptées / Exemple |
 | :--- | :--- | :--- | :--- |
-| `title` | Chaîne (`"..."`) | Titre officiel affiché dans l'application | `"Linux : Le Pouvoir du Terminal"` |
-| `description` | Chaîne (`"..."`) | Résumé du cours (1-2 phrases) | `"Maîtrisez le système d'exploitation des serveurs."` |
+| `title` | Chaîne (`"..."`) | Titre officiel affiché dans l'application | `"Linux : le terminal"` |
+| `description` | Chaîne (`"..."`) | Résumé du cours (1-2 phrases) | `"Prise en main du système d'exploitation des serveurs."` |
 | `category` | Identifiant | Catégorie thématique | `linux`, `network`, `security`, `cloud`, `crypto`, `development` |
 | `level` | Identifiant | Niveau de difficulté | `beginner`, `intermediate`, `advanced` |
 | `duration` | Chaîne | Durée estimée du cours complet | `"2h"`, `"6h"`, `"45min"` |
@@ -54,7 +54,7 @@ Un fichier `.tdc` est composé d'au moins un bloc principal `course "id" { ... }
 
 ## 3. Composants & Blocs
 
-### 📦 Bloc `module`
+### Bloc `module`
 Un cours contient une suite de modules d'apprentissage.
 
 ```tdc
@@ -70,7 +70,7 @@ module "nom-du-module" {
 }
 ```
 
-### 💻 Bloc `codeblock`
+### Bloc `codeblock`
 Insère un extrait de code interactif avec syntax highlighting.
 
 ```tdc
@@ -83,7 +83,7 @@ codeblock "bash" {
 }
 ```
 
-### ❓ Bloc `quiz` & `question`
+### Bloc `quiz` & `question`
 Définit un questionnaire à choix multiples.
 
 - **`+ "..."`** : Marque la **bonne réponse** (une seule par question).
@@ -117,8 +117,8 @@ Lorsque vous demandez à une IA (Ollama, ChatGPT, Claude, Gemini, Codex) de gén
 
 ```tdc
 course "network-subnetting-101" {
-  title: "Réseaux : Maîtriser le Subnetting IPv4"
-  description: "Comprenez les masques de sous-réseau, les plages d'adresses et la notation CIDR."
+  title: "Réseaux : le subnetting IPv4"
+  description: "Masques de sous-réseau, plages d'adresses et notation CIDR."
   category: network
   level: intermediate
   duration: 2h
@@ -130,13 +130,13 @@ course "network-subnetting-101" {
     duration: 20min
 
     content """
-    # 🌐 Les Masques de Sous-Réseau et le CIDR
+    # Les Masques de Sous-Réseau et le CIDR
 
     Dans un réseau IPv4, le masque permet de diviser l'adresse IP en deux parties :
     1. **La portion réseau** (définie par les bits à 1 du masque)
     2. **La portion hôte** (définie par les bits à 0 du masque)
 
-    ## 📊 Table d'Équivalence Courante
+    ## Table d'Équivalence Courante
 
     | Notation CIDR | Masque Décimal | Hôtes Utiles |
     | :--- | :--- | :--- |
@@ -167,22 +167,22 @@ course "network-subnetting-101" {
 
 ---
 
-## 6. Outillage Externe & Éditeurs de Code
+## 6. Outillage externe
 
-Si vous préférez créer vos cours dans un éditeur externe (VS Code, Neovim, Sublime Text, Notepad++) plutôt que dans le Studio de l'application, TUTODECODE fournit les outils suivants :
+Pour écrire des cours dans un éditeur externe plutôt que dans TDC Studio, ce dépôt fournit :
 
-### 💻 Extension VS Code (`tools/vscode-tdc/`)
-- Coloration syntaxique complète pour `.tdc`.
-- Autocomplétion et snippets (`course`, `module`, `question`).
-- Fermeture automatique des blocs et guillemets triple `"""`.
+### Extension VS Code (`vscode-tdc/`)
+- Coloration syntaxique pour `.tdc`.
+- Diagnostics, aide au survol et snippets (`course`, `module`, `question`).
+- Fermeture automatique des guillemets triple `"""`.
 
-### 🛠️ CLI Linter & Convertisseur (`tools/tdc_cli.py`)
+### CLI de validation et de conversion (`tdc`)
 - **Valider un fichier `.tdc`** :
   ```bash
-  python3 tools/tdc_cli.py check cours.tdc
+  ./tdc check cours.tdc
   ```
 - **Convertir un ancien JSON en `.tdc`** :
   ```bash
-  python3 tools/tdc_cli.py json2tdc courses.json -o courses.tdc
+  ./tdc json2tdc courses.json -o courses.tdc
   ```
 

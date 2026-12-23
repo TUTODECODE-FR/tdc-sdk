@@ -36,7 +36,7 @@ fail() {
   local action="$3"
   echo ""
   echo "=========================================================="
-  echo "❌ ÉCHEC SYNC GITHUB [$code]"
+  echo "ÉCHEC SYNC GITHUB [$code]"
   echo "   Tag     : $TAG"
   echo "   Repo    : $REPO"
   echo "   Cause   : $cause"
@@ -71,7 +71,7 @@ gh_curl_code() {
 }
 
 echo "=========================================================="
-echo "🔄 Sync GitHub → GitLab — builds multi-OS"
+echo "Sync GitHub → GitLab — builds multi-OS"
 echo "   Tag  : $TAG"
 echo "   Repo : $REPO"
 echo "=========================================================="
@@ -79,7 +79,7 @@ echo "=========================================================="
 # 1. GitHub repo exists
 REPO_HTTP=$(gh_curl_code "https://api.github.com/repos/${REPO}")
 case "$REPO_HTTP" in
-  200) echo "✅ Dépôt GitHub accessible" ;;
+  200) echo "Dépôt GitHub accessible" ;;
   404)
     fail "REPO_NOT_FOUND" \
       "Le dépôt github.com/${REPO} n'existe pas ou est privé sans GITHUB_TOKEN." \
@@ -108,7 +108,7 @@ elif [ "$TAG_HTTP" != "200" ]; then
     "Vérification du tag échouée (HTTP ${TAG_HTTP})." \
     "Contrôler GITHUB_TOKEN et que le tag ${TAG} a bien été poussé sur GitHub."
 fi
-echo "✅ Tag ${TAG} présent sur GitHub"
+echo "Tag ${TAG} présent sur GitHub"
 
 # 3. GitHub Actions workflow status (optional but informative)
 if [ -n "$GITHUB_TOKEN" ]; then
@@ -122,9 +122,9 @@ if [ -n "$GITHUB_TOKEN" ]; then
     RUN_DETAIL=$(gh_curl "https://api.github.com/repos/${REPO}/actions/runs/${RUN_ID}" || echo "{}")
     RUN_STATUS=$(echo "$RUN_DETAIL" | grep -o '"status":"[^"]*"' | head -1 | cut -d'"' -f4 || echo "unknown")
     RUN_CONCL=$(echo "$RUN_DETAIL" | grep -o '"conclusion":"[^"]*"' | head -1 | cut -d'"' -f4 || echo "")
-    echo "ℹ️  Dernier workflow GitHub Actions : status=${RUN_STATUS} conclusion=${RUN_CONCL:-n/a}"
+    echo "Dernier workflow GitHub Actions : status=${RUN_STATUS} conclusion=${RUN_CONCL:-n/a}"
     if [ "$RUN_STATUS" = "in_progress" ] || [ "$RUN_STATUS" = "queued" ] || [ "$RUN_STATUS" = "waiting" ]; then
-      echo "⏳ Workflow GitHub encore en cours — attente des binaires..."
+      echo "Workflow GitHub encore en cours — attente des binaires..."
     elif [ "$RUN_CONCL" = "failure" ] || [ "$RUN_CONCL" = "cancelled" ]; then
       fail "GITHUB_ACTIONS_FAILED" \
         "Le workflow « ${WORKFLOW_NAME} » a échoué (conclusion=${RUN_CONCL})." \
@@ -132,7 +132,7 @@ if [ -n "$GITHUB_TOKEN" ]; then
     fi
   fi
 else
-  echo "ℹ️  GITHUB_TOKEN absent — statut Actions non vérifié (API publique limitée)."
+  echo "GITHUB_TOKEN absent — statut Actions non vérifié (API publique limitée)."
 fi
 
 # 4. Wait for release assets
@@ -140,12 +140,12 @@ BASE="https://github.com/${REPO}/releases/download/${TAG}"
 mkdir -p "$ASSETS_DIR"
 ASSETS_READY=0
 
-echo "⏳ Attente publication GitHub Release (${MAX_WAIT}×${WAIT_INTERVAL}s max)..."
+echo "Attente publication GitHub Release (${MAX_WAIT}×${WAIT_INTERVAL}s max)..."
 for i in $(seq 1 "$MAX_WAIT"); do
   for probe in "${REQUIRED_PROBE[@]}"; do
     if curl -fsSL -I "${BASE}/${probe}" >/dev/null 2>&1; then
       ASSETS_READY=1
-      echo "✅ Binaires détectés (${probe}) après ${i} tentative(s)."
+      echo "Binaires détectés (${probe}) après ${i} tentative(s)."
       break 2
     fi
   done
@@ -165,10 +165,10 @@ MISSING=""
 for asset in "${ALL_ASSETS[@]}"; do
   dest="${ASSETS_DIR}/${asset}"
   if curl -fsSL "${BASE}/${asset}" -o "$dest"; then
-    echo "✅ ${asset}"
+    echo "${asset}"
     DOWNLOADED=$((DOWNLOADED + 1))
   else
-    echo "⚠️  ${asset} indisponible"
+    echo " ${asset} indisponible"
     MISSING="${MISSING} ${asset}"
   fi
 done
@@ -189,5 +189,5 @@ if [ "$OS_OK" -eq 0 ]; then
 fi
 
 echo ""
-echo "✅ Sync terminée — ${DOWNLOADED} fichier(s) dans ${ASSETS_DIR}/"
+echo "Sync terminée — ${DOWNLOADED} fichier(s) dans ${ASSETS_DIR}/"
 ls -lh "$ASSETS_DIR/" || true

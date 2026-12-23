@@ -258,7 +258,7 @@ class _CommunitySettingsScreenState extends State<CommunitySettingsScreen> {
                       CommunitySettingsService.liberapayUrl,
                     ),
                     child: const Text(
-                      '❤️ Soutenir TUTODECODE',
+                      'Soutenir TUTODECODE',
                       style: TextStyle(color: Color(0xFFE11D48)),
                     ),
                   ),

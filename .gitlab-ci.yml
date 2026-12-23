@@ -59,10 +59,10 @@ dco_check:
       COMMITS=$(git rev-list "origin/$TARGET_BRANCH..HEAD" 2>/dev/null || git log -n 5 --format=%H)
       for commit in $COMMITS; do
         if ! git log -1 --format=%B "$commit" | grep -qi "Signed-off-by:"; then
-          echo "❌ Error: Commit $commit is missing the 'Signed-off-by:' line."
+          echo "Error: Commit $commit is missing the 'Signed-off-by:' line."
           MISSING_DCO=1
         else
-          echo "✅ Commit $commit is signed."
+          echo "Commit $commit is signed."
         fi
       done
     - |
@@ -123,10 +123,10 @@ test_and_analyze:
     - python3 scripts/validate_tdc.py examples/ || true
     - |
       if grep -q "url: \"http://" "$STUDIO_DIR/pubspec.lock" 2>/dev/null; then
-        echo "❌ Error: Insecure HTTP dependency source found in pubspec.lock!"
+        echo "Error: Insecure HTTP dependency source found in pubspec.lock!"
         exit 1
       else
-        echo "✅ Supply chain HTTPS check passed."
+        echo "Supply chain HTTPS check passed."
       fi
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -227,10 +227,10 @@ secrets_and_private_keys_scan:
         --exclude-dir=".git" --exclude-dir=".dart_tool" --exclude-dir="build" \
         --exclude-dir=".github" --exclude=".gitlab-ci.yml" \
         --binary-files=without-match; then
-        echo "❌ Error: Hardcoded secrets or private keys found!"
+        echo "Error: Hardcoded secrets or private keys found!"
         exit 1
       else
-        echo "✅ Enhanced secrets scan passed."
+        echo "Enhanced secrets scan passed."
       fi
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -283,20 +283,20 @@ trivy_scan:
 backdoor_and_anti_malware_scan:
   stage: validate
   script:
-    - echo "🔍 Scanning codebase for backdoor patterns..."
+    - echo "Scanning codebase for backdoor patterns..."
     - |
       FOUND_MALWARE=0
       if grep -rE "(/dev/tcp/[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+|nc\s+-e\s+/bin|ncat\s+-e\s+/bin|python.*socket.*connect\(|perl.*Socket.*connect\(|ruby.*TCPSocket\.new\()" . \
         --exclude-dir=".git" --exclude-dir="build" --exclude-dir="assets" --exclude=".gitlab-ci.yml" --binary-files=without-match; then
-        echo "❌ Error: Potential reverse shell pattern detected!"
+        echo "Error: Potential reverse shell pattern detected!"
         FOUND_MALWARE=1
       fi
       if grep -rE "(eval\s*\(\s*base64_decode|base64\s+(-d|--decode)\s*\|\s*\b(sh|bash|zsh)\b|curl\s+.*\|\s*\b(sh|bash)\b|wget\s+.*\|\s*\b(sh|bash)\b)" . \
         --exclude-dir=".git" --exclude-dir="build" --exclude-dir="assets" --exclude=".gitlab-ci.yml" --binary-files=without-match; then
-        echo "❌ Error: Obfuscated remote execution pattern detected!"
+        echo "Error: Obfuscated remote execution pattern detected!"
         FOUND_MALWARE=1
       fi
-      if [ $FOUND_MALWARE -eq 1 ]; then exit 1; else echo "✅ Anti-malware scan passed."; fi
+      if [ $FOUND_MALWARE -eq 1 ]; then exit 1; else echo "Anti-malware scan passed."; fi
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: on_success
@@ -325,13 +325,13 @@ clamav_antivirus:
 zero_trust_tamper_defense:
   stage: validate
   script:
-    - echo "🛡️ Zero-Trust Bidi Attack Audit..."
+    - echo "Bidi character audit..."
     - |
       if grep -rnU $'\u202A\|\u202B\|\u202D\|\u202E\|\u2066\|\u2067\|\u2068\|\u202C\|\u2069' "$STUDIO_DIR/lib/" scripts/; then
-        echo "❌ CRITICAL: Invisible Trojan Source / Bidi character attack detected!"
+        echo "CRITICAL: Invisible Trojan Source / Bidi character attack detected!"
         exit 1
       else
-        echo "✅ Zero-Trust Bidi Attack Audit PASSED."
+        echo "Bidi character audit passed."
       fi
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -340,17 +340,17 @@ zero_trust_tamper_defense:
 military_hardening_audit:
   stage: validate
   script:
-    - echo "🛡️ Military-Grade Hardening Audit..."
+    - echo "Hardening audit..."
     - |
       UNSAFE_EXEC=0
       if grep -rE "Process\.run\(['\"](sh|bash|zsh|cmd|powershell)" "$STUDIO_DIR/lib/" --binary-files=without-match; then
-        echo "⚠️ Warning: Raw shell process execution detected — verify sanitization."
+        echo "Warning: Raw shell process execution detected, verify sanitization."
       fi
       if grep -rE "\b(strcpy|strcat|sprintf|gets)\b" "$STUDIO_DIR/linux/" "$STUDIO_DIR/windows/" "$STUDIO_DIR/macos/" 2>/dev/null; then
-        echo "❌ CRITICAL: Unsafe C/C++ memory functions detected!"
+        echo "CRITICAL: Unsafe C/C++ memory functions detected!"
         UNSAFE_EXEC=1
       fi
-      if [ $UNSAFE_EXEC -eq 1 ]; then exit 1; else echo "✅ Military-Grade Hardening Audit PASSED."; fi
+      if [ $UNSAFE_EXEC -eq 1 ]; then exit 1; else echo "Hardening audit passed."; fi
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: on_success
@@ -387,7 +387,7 @@ auto_tag:
     - apk add --no-cache git curl
     - |
       if [ -z "${PROJECT_ACCESS_TOKEN:-}" ]; then
-        echo "⏭️ PROJECT_ACCESS_TOKEN unset — skip auto_tag (keeps main green)."
+        echo "PROJECT_ACCESS_TOKEN unset — skip auto_tag (keeps main green)."
         echo "Add a Project Access Token (api + write_repository) as masked CI variable,"
         echo "or tag manually: git tag -a vX.Y.Z.N && git push origin vX.Y.Z.N"
         exit 0
@@ -415,7 +415,7 @@ auto_tag:
         --header "$AUTH_HEADER" \
         "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/repository/tags/${ENC_TAG}")
       if [ "$CODE" = "200" ]; then
-        echo "✅ Tag $NEXT_TAG already exists"
+        echo "Tag $NEXT_TAG already exists"
         exit 0
       fi
       HTTP=$(curl -sS -o /tmp/tag_create.json -w "%{http_code}" \
@@ -428,10 +428,10 @@ auto_tag:
       echo "Create tag HTTP $HTTP"
       cat /tmp/tag_create.json || true
       if [ "$HTTP" != "201" ]; then
-        echo "❌ Failed to create tag $NEXT_TAG (HTTP $HTTP)"
+        echo "Failed to create tag $NEXT_TAG (HTTP $HTTP)"
         exit 1
       fi
-      echo "✅ Created $NEXT_TAG on $CI_COMMIT_SHA"
+      echo "Created $NEXT_TAG on $CI_COMMIT_SHA"
   artifacts:
     reports:
       dotenv: auto_tag.env
@@ -456,7 +456,7 @@ mirror_tag_to_github:
       TAG="${CI_COMMIT_TAG}"
       REPO="${GITHUB_RELEASE_REPO:-TUTODECODE-FR/tdc-sdk}"
       if [ -z "${GITHUB_TOKEN:-}" ]; then
-        echo "⏭️ GITHUB_TOKEN absent — on suppose que le push mirror GitLab→GitHub propage les tags."
+        echo "GITHUB_TOKEN absent — on suppose que le push mirror GitLab→GitHub propage les tags."
         echo "Si sync_github_multi_os_builds échoue avec TAG_NOT_MIRRORED, ajouter GITHUB_TOKEN (scope repo)."
         exit 0
       fi
@@ -465,16 +465,16 @@ mirror_tag_to_github:
         -H "Accept: application/vnd.github+json" \
         "https://api.github.com/repos/${REPO}/git/ref/tags/${TAG}")
       if [ "$CODE" = "200" ]; then
-        echo "✅ Tag ${TAG} déjà présent sur github.com/${REPO}"
+        echo "Tag ${TAG} déjà présent sur github.com/${REPO}"
         exit 0
       fi
-      echo "📤 Push du tag ${TAG} vers GitHub (${REPO})..."
+      echo "Push du tag ${TAG} vers GitHub (${REPO})..."
       git config --global --add safe.directory "$CI_PROJECT_DIR"
       git fetch --tags origin
       git remote remove github-push 2>/dev/null || true
       git remote add github-push "https://x-access-token:${GITHUB_TOKEN}@github.com/${REPO}.git"
       git push github-push "refs/tags/${TAG}:refs/tags/${TAG}"
-      echo "✅ Tag ${TAG} poussé — déclenchement GitHub Actions (.github/workflows/release.yml)"
+      echo "Tag ${TAG} poussé — déclenchement GitHub Actions (.github/workflows/release.yml)"
   rules:
     - if: $CI_COMMIT_TAG
       when: on_success
@@ -508,7 +508,7 @@ release_gitlab:
       REPO="${GITHUB_RELEASE_REPO:-TUTODECODE-FR/tdc-sdk}"
       BASE="https://github.com/${REPO}/releases/download/${CI_COMMIT_TAG}"
       if [ ! -d github_assets ] || [ -z "$(ls -A github_assets 2>/dev/null)" ]; then
-        echo "❌ release_gitlab: aucun artifact reçu de sync_github_multi_os_builds."
+        echo "release_gitlab: aucun artifact reçu de sync_github_multi_os_builds."
         echo "   Cause: le job sync a échoué ou n'a pas produit github_assets/."
         echo "   Action: consulter les logs de sync_github_multi_os_builds (codes REPO_*, TAG_*, ASSETS_*)."
         exit 1
@@ -518,12 +518,12 @@ release_gitlab:
         if [ -f "github_assets/$F" ]; then OS_OK=1; break; fi
       done
       if [ "$OS_OK" -eq 0 ]; then
-        echo "❌ release_gitlab: github_assets/ ne contient aucun binaire OS."
+        echo "release_gitlab: github_assets/ ne contient aucun binaire OS."
         echo "   Cause: GitHub Release incomplète pour ${CI_COMMIT_TAG}."
         echo "   Action: vérifier https://github.com/${REPO}/actions et la release ${CI_COMMIT_TAG}."
         exit 1
       fi
-      echo "✅ Assets GitHub prêts — création Release GitLab"
+      echo "Assets GitHub prêts — création Release GitLab"
       release-cli create --name "TDC Studio $CI_COMMIT_TAG" \
         --tag-name "$CI_COMMIT_TAG" \
         --description "Release $CI_COMMIT_TAG — binaires compilés sur GitHub Actions (économie quotas GitLab). Liens : https://github.com/${REPO}/releases/tag/${CI_COMMIT_TAG}" \

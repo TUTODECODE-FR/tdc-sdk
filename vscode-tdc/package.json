@@ -1,7 +1,7 @@
 {
   "name": "vscode-tdc-language",
   "displayName": "TUTODECODE Script (.tdc) Language Support",
-  "description": "Syntax highlighting, real-time diagnostics, autocompletion, hover docs, and 1-click open in TDC Studio.",
+  "description": "Syntax highlighting, diagnostics, snippets, hover docs, and open in TDC Studio.",
   "version": "1.1.0",
   "publisher": "tutodecode",
   "license": "GPL-3.0-only",

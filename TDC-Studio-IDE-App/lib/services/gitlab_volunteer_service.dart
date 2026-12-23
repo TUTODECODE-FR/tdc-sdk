@@ -145,7 +145,7 @@ class GitlabVolunteerService {
       title: title,
       description: description,
       labels: const [volunteerLabel, 'wishlist', 'proposition'],
-      prefix: '💡 Proposition',
+      prefix: 'Proposition',
     );
   }
 
@@ -157,7 +157,7 @@ class GitlabVolunteerService {
       title: title,
       description: description,
       labels: const [volunteerLabel, 'bug'],
-      prefix: '🐛 Bug',
+      prefix: 'Bug',
     );
   }
 

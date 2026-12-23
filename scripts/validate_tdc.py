@@ -29,12 +29,12 @@ def validate_tdc(path: Path) -> bool:
             errors.append(f"Bloc {m.group(0)} sans identifiant entre guillemets")
 
     if errors:
-        print(f'❌ {path}:')
+        print(f'{path}:')
         for e in errors:
             print(f'   - {e}')
         return False
 
-    print(f'✅ {path}')
+    print(f'{path}')
     return True
 
 
@@ -46,7 +46,7 @@ def main() -> int:
     for p in paths:
         target = ROOT / p if not p.is_absolute() else p
         if not target.exists():
-            print(f'⚠️ Fichier introuvable : {target}')
+            print(f'Fichier introuvable : {target}')
             ok = False
             continue
         if not validate_tdc(target):

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 TUTODECODE Association <contact@tutodecode.org>
-# Multi-OS builds for TDC Studio — offloaded from GitLab to save CI quotas.
+# Multi-OS builds for TDC Studio, run on GitHub Actions to save GitLab CI quota.
 # Triggered automatically when GitLab mirror_tag_to_github pushes tag v* (post-MR merge).
 # Manual fallback: workflow_dispatch.
 
@@ -169,16 +169,14 @@ jobs:
           files: release_assets/*
           name: TDC Studio ${{ github.ref_name }}
           body: |
-            ## TDC Studio — Release ${{ github.ref_name }}
+            ## TDC Studio ${{ github.ref_name }}
 
-            IDE officiel TUTODECODE Script (`.tdc`) — 100% local, sans cloud.
+            Éditeur de cours TUTODECODE Script (`.tdc`).
 
             ### Binaires
             - **Linux** : `TDC-Studio-Linux.tar.gz`
             - **Windows** : `TDC-Studio-Windows.zip`
             - **macOS** : `TDC-Studio-macOS.dmg` / `TDC-Studio-macOS.zip`
-
-            Builds offloaded to GitHub Actions (GitLab validate only) to save CI quotas.
 
             Empreintes SHA-256 : `SHA256SUMS.txt`. Signature Sigstore : `SHA256SUMS.txt.sigstore.json` (`cosign verify-blob --bundle SHA256SUMS.txt.sigstore.json --certificate-identity https://github.com/TUTODECODE-FR/tdc-sdk/.github/workflows/release.yml@refs/tags/${{ github.ref_name }} --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS.txt`). Provenance : `gh attestation verify <fichier> --repo TUTODECODE-FR/tdc-sdk`.
           generate_release_notes: true

@@ -3,7 +3,7 @@ title: "[Info] Ne pas utiliser pour claim"
 labels: benevolat
 ---
 
-## ⚠️ Ce modèle n’assigne pas une tâche
+## Ce modèle n’assigne pas une tâche
 
 Sur GitLab.com, le menu **Type** (Incident / Issue / Task) **ne peut pas** être
 personnalisé avec « Proposition » / « Prendre ». On utilise **modèles + labels + MR**.
@@ -24,8 +24,8 @@ Hub TDC Studio → **Préparer ma MR prendre**, ou docs :
 
 | Action | Effet |
 | :--- | :--- |
-| Merger une issue « Proposition » | ❌ ne réserve pas la tâche |
-| Merger la MR `prendre #N` | ✅ assigne + `en-cours` |
-| Merger la MR de code | ✅ ferme l’issue (travail livré) |
+| Merger une issue « Proposition » | ne réserve pas la tâche |
+| Merger la MR `prendre #N` | assigne + `en-cours` |
+| Merger la MR de code | ferme l’issue (travail livré) |
 
 **Ferme / annule** cette issue si tu l’as ouverte par erreur — utilise plutôt la MR claim.
