@@ -10,6 +10,7 @@ on:
   push:
     tags:
       - 'v*'
+      - '!vscode-v*' # extension VS Code : vscode-extension.yml
   workflow_dispatch:
 
 permissions:
@@ -109,6 +110,8 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write # créer la release GitHub
+      id-token: write # signature Sigstore sans clé + provenance
+      attestations: write # attestation de provenance
     defaults:
       run:
         working-directory: .
@@ -146,6 +149,20 @@ jobs:
           find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -printf "%P\0" | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/sommes" && mv "$RUNNER_TEMP/sommes" SHA256SUMS.txt
           ls -lh
 
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@dc72c7d5c4d10cd6bcb8cf6e3fd625a9e5e537da # v3.7.0
+
+      - name: Sign SHA256SUMS.txt (Sigstore, keyless)
+        run: |
+          cosign sign-blob --yes \
+            --bundle release_assets/SHA256SUMS.txt.sigstore.json \
+            release_assets/SHA256SUMS.txt
+
+      - name: Attest build provenance of release files
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: 'release_assets/*'
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
@@ -162,6 +179,8 @@ jobs:
             - **macOS** : `TDC-Studio-macOS.dmg` / `TDC-Studio-macOS.zip`
 
             Builds offloaded to GitHub Actions (GitLab validate only) to save CI quotas.
+
+            Empreintes SHA-256 : `SHA256SUMS.txt`. Signature Sigstore : `SHA256SUMS.txt.sigstore.json` (`cosign verify-blob --bundle SHA256SUMS.txt.sigstore.json --certificate-identity https://github.com/TUTODECODE-FR/tdc-sdk/.github/workflows/release.yml@refs/tags/${{ github.ref_name }} --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS.txt`). Provenance : `gh attestation verify <fichier> --repo TUTODECODE-FR/tdc-sdk`.
           generate_release_notes: true
           draft: false
           prerelease: false

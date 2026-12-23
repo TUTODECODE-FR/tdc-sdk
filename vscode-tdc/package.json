@@ -4,6 +4,16 @@
   "description": "Syntax highlighting, real-time diagnostics, autocompletion, hover docs, and 1-click open in TDC Studio.",
   "version": "1.1.0",
   "publisher": "tutodecode",
+  "license": "GPL-3.0-only",
+  "homepage": "https://tutodecode.org/projets/tdc-studio/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TUTODECODE-FR/tdc-sdk.git",
+    "directory": "vscode-tdc"
+  },
+  "bugs": {
+    "url": "https://github.com/TUTODECODE-FR/tdc-sdk/issues"
+  },
   "engines": {
     "vscode": "^1.70.0"
   },
