@@ -1,10 +1,9 @@
 # Extension VS Code : TUTODECODE Script (`.tdc`)
 
 [![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)]()
-[![DSL Version](https://img.shields.io/badge/TDC--DSL-v2.0-emerald.svg)](https://gitlab.com/tutodecode-org/tdc-sdk)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
-Extension pour éditer les cours au format **`.tdc` (TUTODECODE Course DSL v2)**.
+Extension pour éditer les cours au format **`.tdc`** (TUTODECODE Script, voir [TDC_SPEC.md](../TDC_SPEC.md)).
 
 Elle fournit la coloration syntaxique, des diagnostics, une aide au survol, des snippets et une commande pour ouvrir le fichier dans TDC Studio.
 
@@ -58,7 +57,6 @@ course "ansible-automation" {
   duration: 3h
   icon: Rocket
   author: "Marc DevOps"
-  author-key: "FP-a89b2c41"
   keywords: ["ansible", "devops", "automation", "yaml", "ssh"]
 
   module "mod-1" {

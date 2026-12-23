@@ -921,8 +921,8 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Note : mots-clés et auteur ne font pas partie du schéma .tdc v2 '
-                  '(course). La signature Ed25519 n\'est pas encore disponible.',
+                  'Note : TDC Studio ne gère pas encore les mots-clés ni l\'auteur, '
+                  'et ne signe pas les cours.',
                   style: TextStyle(color: Colors.white38, fontSize: 11),
                 ),
                 const SizedBox(height: 24),
