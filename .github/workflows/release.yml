@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: 'stable'
 
@@ -58,16 +58,19 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: 'stable'
 
       - run: flutter pub get
       - run: flutter build windows --release
       - name: Archive Windows release
-        shell: powershell
+        # Compress-Archive (PowerShell 5) écrit des chemins « data\app.so » alors que le format zip
+        # impose « / » : certains extracteurs en font des fichiers plats. zipfile écrit des « / ».
+        shell: bash
         run: |
-          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath ../TDC-Studio-Windows.zip
+          python -c "import shutil; shutil.make_archive('../TDC-Studio-Windows', 'zip', 'build/windows/x64/runner/Release')"
+          python -c "import zipfile, sys; n = zipfile.ZipFile('../TDC-Studio-Windows.zip').namelist(); sys.exit('antislash dans le zip' if any(chr(92) in x for x in n) else 0)"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: artifacts-windows
@@ -81,12 +84,26 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: 'stable'
 
       - run: flutter pub get
       - run: flutter build macos --release
+      - name: Signature Developer ID + notarisation Apple
+        working-directory: .
+        env:
+          MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+          MACOS_CERT_IDENTITY: ${{ secrets.MACOS_CERT_IDENTITY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          # sans les secrets Apple : avertissement et version non signée ; mettre la variable
+          # MACOS_SIGN_REQUIRED à 1 une fois les secrets en place pour refuser une release non notarisée
+          SIGN_REQUIRED: ${{ vars.MACOS_SIGN_REQUIRED || '0' }}
+          ENTITLEMENTS: TDC-Studio-IDE-App/macos/Runner/Release.entitlements
+        run: bash scripts/apple/developer-id-sign.sh app "TDC-Studio-IDE-App/build/macos/Build/Products/Release/TDC Studio.app"
       - name: Package DMG & ZIP
         working-directory: .
         run: |
@@ -96,6 +113,19 @@ jobs:
           ditto -c -k --keepParent \
             "TDC-Studio-IDE-App/build/macos/Build/Products/Release/TDC Studio.app" \
             TDC-Studio-macOS.zip
+      - name: Signature + notarisation de l'image DMG
+        working-directory: .
+        env:
+          MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+          MACOS_CERT_IDENTITY: ${{ secrets.MACOS_CERT_IDENTITY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          # sans les secrets Apple : avertissement et version non signée ; mettre la variable
+          # MACOS_SIGN_REQUIRED à 1 une fois les secrets en place pour refuser une release non notarisée
+          SIGN_REQUIRED: ${{ vars.MACOS_SIGN_REQUIRED || '0' }}
+        run: bash scripts/apple/developer-id-sign.sh dmg TDC-Studio-macOS.dmg
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: artifacts-macos
