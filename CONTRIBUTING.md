@@ -1,6 +1,6 @@
 # Contribuer à TDC-SDK
 
-TDC-SDK est la suite d’outils officielle du langage **TUTODECODE Script (`.tdc`)**.
+TDC-SDK regroupe les outils du langage **TUTODECODE Script (`.tdc`)**.
 
 ## Wishlist / bénévolat (Issues GitLab)
 
@@ -123,4 +123,4 @@ locale "en" {
 ## Licence
 
 Les outils TDC-SDK (Studio, CLI, extension VS Code, spécification) sont sous **GPLv3**.
-Les contenus pédagogiques produits par l’association sont publiés sous licence libre (**CC BY-SA 4.0** ou **GPLv3**) afin de garantir la souveraineté pédagogique.
+Les contenus pédagogiques produits par l’association sont publiés sous licence libre (**CC BY-SA 4.0** ou **GPLv3**) afin de rester réutilisables par tous.

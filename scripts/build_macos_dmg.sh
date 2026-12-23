@@ -12,7 +12,7 @@ OUT_DMG="$RELEASE_DIR/TDC-Studio-macOS.dmg"
 STAGING="$RELEASE_DIR/dmg_staging"
 
 if [[ ! -d "$RELEASE_DIR/$APP_NAME" ]]; then
-  echo "❌ Missing $RELEASE_DIR/$APP_NAME — run flutter build macos --release first"
+  echo "Missing $RELEASE_DIR/$APP_NAME — run flutter build macos --release first"
   exit 1
 fi
 
@@ -28,4 +28,4 @@ hdiutil create \
   "$OUT_DMG"
 
 rm -rf "$STAGING"
-echo "✅ DMG created: $OUT_DMG"
+echo "DMG created: $OUT_DMG"

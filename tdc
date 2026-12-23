@@ -12,14 +12,14 @@ import json
 import argparse
 
 def check_tdc_file(filepath):
-    print(f"🔍 Audit de syntaxe .TDC : {filepath}")
+    print(f"Audit de syntaxe .TDC : {filepath}")
     with open(filepath, 'r', encoding='utf-8') as f:
         content = f.read()
 
     errors = []
     courses = re.findall(r'course\s+["\']([^"\']+)["\']\s*\{', content)
     if not courses:
-        errors.append("❌ Aucun bloc 'course \"id\" { ... }' trouvé.")
+        errors.append("Aucun bloc 'course \"id\" { ... }' trouvé.")
 
     modules = re.findall(r'module\s+["\']([^"\']+)["\']\s*\{', content)
     questions = re.findall(r'question\s+["\']([^"\']+)["\']\s*\{', content)
@@ -30,11 +30,11 @@ def check_tdc_file(filepath):
             print(f"  {err}")
         return False
 
-    print(f"  ✅ Valide ! Contient {len(courses)} cours, {len(modules)} modules, {len(questions)} QCMs ({len(correct_opts)} réponses correctes marquées +).")
+    print(f"  Valide ! Contient {len(courses)} cours, {len(modules)} modules, {len(questions)} QCMs ({len(correct_opts)} réponses correctes marquées +).")
     return True
 
 def convert_json_to_tdc(json_filepath, output_filepath=None):
-    print(f"🔄 Conversion JSON -> .TDC : {json_filepath}")
+    print(f"Conversion JSON -> .TDC : {json_filepath}")
     with open(json_filepath, 'r', encoding='utf-8') as f:
         data = json.load(f)
 
@@ -105,7 +105,7 @@ def convert_json_to_tdc(json_filepath, output_filepath=None):
     if output_filepath:
         with open(output_filepath, 'w', encoding='utf-8') as f:
             f.write(result)
-        print(f"  💾 Fichier généré avec succès : {output_filepath}")
+        print(f"  Fichier généré avec succès : {output_filepath}")
     else:
         print(result)
 

@@ -38,9 +38,9 @@ username: ton-pseudo
 
 | Merge de… | Effet |
 | :--- | :--- |
-| Issue / discussion « Proposition » | ❌ ne réserve pas la tâche |
-| MR `prendre #N` (titre +/ou `volunteer/claims/`) | ✅ CI assigne + `en-cours` |
-| MR de **code** | ✅ ferme l’issue (livraison) |
+| Issue / discussion « Proposition » | non, ne réserve pas la tâche |
+| MR `prendre #N` (titre +/ou `volunteer/claims/`) | oui, la CI assigne + `en-cours` |
+| MR de **code** | oui, ferme l’issue (livraison) |
 
 Le job CI `volunteer_claim_apply` sur `main` :
 

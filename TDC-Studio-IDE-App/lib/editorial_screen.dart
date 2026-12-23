@@ -79,6 +79,7 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
 
   String _syntaxStatus = 'Éditeur vide';
   bool _hasSyntaxError = false;
+  bool _hasSyntaxWarning = false;
   bool _dirty = false;
   String _saveStatus = 'Nouveau';
   String? _currentFilePath;
@@ -204,20 +205,24 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
     final warns = _diagnostics.where((d) => !d.isError).toList();
     if (errs.isNotEmpty) {
       _hasSyntaxError = true;
+      _hasSyntaxWarning = false;
       _syntaxStatus = errs.length == 1
-          ? '❌ ${errs.first.message}'
-          : '❌ ${errs.length} erreurs — ${errs.first.message}';
+          ? 'Erreur : ${errs.first.message}'
+          : '${errs.length} erreurs : ${errs.first.message}';
     } else if (warns.isNotEmpty) {
       _hasSyntaxError = false;
+      _hasSyntaxWarning = true;
       _syntaxStatus = warns.length == 1
-          ? '⚠️ ${warns.first.message}'
-          : '⚠️ ${warns.length} alertes';
+          ? 'Alerte : ${warns.first.message}'
+          : '${warns.length} alertes';
     } else if (_courseId.isEmpty && _modules.isEmpty) {
       _hasSyntaxError = false;
+      _hasSyntaxWarning = false;
       _syntaxStatus = 'Éditeur vide';
     } else {
       _hasSyntaxError = false;
-      _syntaxStatus = '✅ Tout est correct';
+      _hasSyntaxWarning = false;
+      _syntaxStatus = 'Tout est correct';
     }
   }
 
@@ -563,15 +568,15 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
         if (_diagnostics.isEmpty && !_hasSyntaxError) {
           return const Padding(
             padding: EdgeInsets.all(24),
-            child: Text('✅ Tout est correct', style: TextStyle(color: Color(0xFF10B981))),
+            child: Text('Tout est correct', style: TextStyle(color: Color(0xFF10B981))),
           );
         }
         final check = _buildCheck();
         final items = <String>[
-          ...check.errors.map((e) => '❌ $e'),
-          ...check.warnings.map((w) => '⚠️ $w'),
+          ...check.errors.map((e) => 'Erreur : $e'),
+          ...check.warnings.map((w) => 'Alerte : $w'),
           ..._diagnostics.map((d) =>
-              '${d.isError ? '❌' : '⚠️'} Ligne ${d.line}:${d.column} — ${d.message}'),
+              '${d.isError ? 'Erreur' : 'Alerte'} ligne ${d.line}:${d.column} : ${d.message}'),
         ];
         return ListView(
           padding: const EdgeInsets.all(16),
@@ -640,7 +645,7 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                     style: TextStyle(
                       color: _hasSyntaxError
                           ? const Color(0xFFEF4444)
-                          : (_syntaxStatus.startsWith('⚠️')
+                          : (_hasSyntaxWarning
                               ? const Color(0xFFF59E0B)
                               : Colors.greenAccent),
                       fontSize: 12,
@@ -916,8 +921,8 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Note : mots-clés et auteur ne font pas partie du schéma .tdc v2 '
-                  '(course) — la signature Ed25519 arrive en Vague 3.',
+                  'Note : TDC Studio ne gère pas encore les mots-clés ni l\'auteur, '
+                  'et ne signe pas les cours.',
                   style: TextStyle(color: Colors.white38, fontSize: 11),
                 ),
                 const SizedBox(height: 24),

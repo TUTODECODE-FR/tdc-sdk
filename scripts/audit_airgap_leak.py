@@ -82,7 +82,7 @@ def scan_files(root_dir):
                             line_num = content[:m.start()].count('\n') + 1
                             violations.append(f"{rel_path}:{line_num} -> {desc} ({matched_str})")
                 except OSError as e:  # lecture impossible (droits, lien cassé) ; le reste doit faire échouer l'audit
-                    print(f"⚠️ Warning: Could not read {filepath}: {e}")
+                    print(f"Warning: Could not read {filepath}: {e}")
 
     return violations, checked_files
 
@@ -95,21 +95,21 @@ def resolve_scan_root(root_dir):
 def main():
     root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     scan_root = resolve_scan_root(root_dir)
-    print("🔒 Running TDC Studio Air-Gap & Zero-Cloud Leak Canary Audit...")
-    print(f"📂 Scan root: {scan_root}")
+    print("Running TDC Studio Air-Gap & Zero-Cloud Leak Canary Audit...")
+    print(f"Scan root: {scan_root}")
     violations, checked_count = scan_files(scan_root)
 
-    print(f"📁 Files inspected: {checked_count}")
+    print(f"Files inspected: {checked_count}")
 
     if violations:
-        print("\n❌ CRITICAL: Air-Gap / Zero-Cloud violations found:")
+        print("\nCRITICAL: Air-Gap / Zero-Cloud violations found:")
         for v in violations[:20]:
             print(f"  - {v}")
         if len(violations) > 20:
             print(f"  ... and {len(violations) - 20} more violations.")
         sys.exit(1)
     else:
-        print("✅ 100% Air-Gap verified: ZERO tracking, ZERO cloud analytics, ZERO insecure sockets found!")
+        print("Air-gap audit passed: no tracking, cloud analytics or insecure sockets found.")
 
 if __name__ == "__main__":
     main()

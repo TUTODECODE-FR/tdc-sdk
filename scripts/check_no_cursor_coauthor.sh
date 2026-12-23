@@ -38,7 +38,7 @@ COMMITS=$(git rev-list "$RANGE" 2>/dev/null || git rev-list -n 1 HEAD)
 for commit in $COMMITS; do
   [ -z "$commit" ] && continue
   if git log -1 --format=%B "$commit" | grep -Eiq "$PATTERN"; then
-    echo "❌ Commit $commit contains forbidden trailer: Co-authored-by: Cursor"
+    echo "Commit $commit contains forbidden trailer: Co-authored-by: Cursor"
     git log -1 --oneline "$commit"
     FOUND=1
   fi
@@ -51,5 +51,5 @@ if [ "$FOUND" -eq 1 ]; then
   exit 1
 fi
 
-echo "✅ No Cursor co-author trailer in checked commits."
+echo "No Cursor co-author trailer in checked commits."
 exit 0

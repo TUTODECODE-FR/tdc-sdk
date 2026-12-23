@@ -432,7 +432,7 @@ def main(argv: list[str] | None = None) -> int:
             fallback_username=fallback_user or None,
         )
     except ValueError as e:
-        print(f"❌ {e}", file=sys.stderr)
+        print(f"{e}", file=sys.stderr)
         return 1
 
     # Apply mode: never re-process the whole claims/ tree on unrelated main pushes.
@@ -455,12 +455,12 @@ def main(argv: list[str] | None = None) -> int:
         if args.mode == "validate":
             # Offline / no token: still validate local claim file format
             print(
-                "⚠️  No GitLab token/project — local format OK; "
+                " No GitLab token/project — local format OK; "
                 "skipping live assignee collision check."
             )
             return 0
         print(
-            "⏭️  No PROJECT_ACCESS_TOKEN/GITLAB_TOKEN/CI_JOB_TOKEN or CI_PROJECT_ID — "
+            "No PROJECT_ACCESS_TOKEN/GITLAB_TOKEN/CI_JOB_TOKEN or CI_PROJECT_ID — "
             "skip apply (keeps pipeline green)."
         )
         return 0
@@ -470,29 +470,29 @@ def main(argv: list[str] | None = None) -> int:
         try:
             issue = client.get_issue(claim.iid)
         except RuntimeError as e:
-            print(f"❌ #{claim.iid}: {e}", file=sys.stderr)
+            print(f"#{claim.iid}: {e}", file=sys.stderr)
             errors += 1
             continue
 
         if issue.state == "closed":
-            print(f"⚠️  #{claim.iid} is closed — skip.")
+            print(f" #{claim.iid} is closed — skip.")
             continue
 
         conflict = collision_message(claim, issue)
         if conflict:
-            print(f"❌ {conflict}", file=sys.stderr)
+            print(f"{conflict}", file=sys.stderr)
             errors += 1
             continue
 
         if args.mode == "validate":
-            print(f"✅ #{claim.iid} free (or already @{claim.username}) — OK")
+            print(f"#{claim.iid} free (or already @{claim.username}) — OK")
             continue
 
         try:
             msg = client.apply_claim(claim, issue, dry_run=args.dry_run)
             print(msg)
         except RuntimeError as e:
-            print(f"❌ apply #{claim.iid}: {e}", file=sys.stderr)
+            print(f"apply #{claim.iid}: {e}", file=sys.stderr)
             errors += 1
 
     return 1 if errors else 0

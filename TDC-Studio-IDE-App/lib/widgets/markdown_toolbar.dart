@@ -51,7 +51,7 @@ class MarkdownToolbar extends StatelessWidget {
                 '### Quiz\n\n**Question :** …\n\n- [ ] Option A\n- [x] Option B\n\n> Explication : …\n',
               )),
           _chip('incident', () => onSnippet(
-                '# 🚨 Incident de Production\n\n'
+                '# Incident de Production\n\n'
                 'Vous êtes connecté en SSH sur un serveur distant.\n\n'
                 '## Symptômes\n- …\n\n## Diagnostic\n```bash\nuptime\n```\n\n## Solution\n…\n',
               )),

@@ -1,6 +1,6 @@
 # TDC Studio
 
-Application Flutter unifiée pour éditer les contenus TUTODECODE au format `.tdc`.
+Application Flutter pour éditer les contenus TUTODECODE au format `.tdc`.
 
 ## Modes
 
@@ -16,10 +16,10 @@ Le point d’entrée unique est `lib/main.dart`. Il affiche un lanceur permettan
 ```bash
 cd TDC-Studio-IDE-App
 flutter pub get
-flutter run -d macos -t lib/main.dart
+flutter run -d macos -t lib/main.dart   # ou -d linux / -d windows
 ```
 
-> Le projet est configuré pour macOS. Le code signing local est désactivé (`CODE_SIGNING_ALLOWED = NO`) pour permettre les builds de développement sans certificat Apple.
+> Sous macOS, le code signing local est désactivé (`CODE_SIGNING_ALLOWED = NO`) pour permettre les builds de développement sans certificat Apple.
 
 ## Architecture
 

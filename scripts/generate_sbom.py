@@ -139,7 +139,7 @@ def generate_sbom():
 
     with open(output_cyclonedx, 'w', encoding='utf-8') as f:
         json.dump(cyclonedx_sbom, f, indent=2)
-    print(f"✅ CycloneDX SBOM generated: {output_cyclonedx} ({len(components)} packages indexed)")
+    print(f"CycloneDX SBOM generated: {output_cyclonedx} ({len(components)} packages indexed)")
 
     # 2. SPDX 2.3 SBOM
     spdx_sbom = {
@@ -186,7 +186,7 @@ def generate_sbom():
 
     with open(output_spdx, 'w', encoding='utf-8') as f:
         json.dump(spdx_sbom, f, indent=2)
-    print(f"✅ SPDX 2.3 SBOM generated: {output_spdx}")
+    print(f"SPDX 2.3 SBOM generated: {output_spdx}")
 
 if __name__ == "__main__":
     generate_sbom()

@@ -294,7 +294,7 @@ class CourseTemplates {
             id: 'scenario',
             title: 'Scénario',
             duration: '15min',
-            content: '# 🚨 Incident\n\nVous êtes d\'astreinte. Le monitoring alerte : latence API x10, CPU 95%.\n\n## Contexte\n- Serveur Linux\n- Service API derrière nginx\n- Base PostgreSQL locale',
+            content: '# Incident\n\nVous êtes d\'astreinte. Le monitoring alerte : latence API x10, CPU 95%.\n\n## Contexte\n- Serveur Linux\n- Service API derrière nginx\n- Base PostgreSQL locale',
             questions: [
               TdcQuestion(
                 text: 'Quelle est la première étape recommandée ?',

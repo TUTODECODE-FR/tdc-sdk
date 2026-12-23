@@ -28,17 +28,17 @@
 | Dossier | Contenu |
 | :--- | :--- |
 | `TDC-Studio-IDE-App/` | TDC Studio, l'éditeur visuel (Flutter) pour Windows, macOS et Linux |
-| `vscode-tdc/` | Extension Visual Studio Code / VSCodium : coloration, extraits, vérification |
-| `tdc` | Outil en ligne de commande : vérifier, inspecter et convertir des cours |
-| `TDC_SPEC.md` | Spécification du format `.tdc` (version 2) |
+| `vscode-tdc/` | Extension Visual Studio Code / VSCodium : coloration, diagnostics, extraits |
+| `tdc` | Outil en ligne de commande : vérifier et convertir des cours |
+| `TDC_SPEC.md` | Spécification du format `.tdc` |
 
 Un enseignant peut ainsi écrire ses propres cours, adaptés à sa progression ou à son référentiel, et les distribuer à ses élèves qui les ouvrent dans T2DECODE, sans connexion.
 
 ## TDC Studio
 
-Téléchargez la dernière version : [Windows](https://github.com/TUTODECODE-FR/tdc-sdk/releases/latest/download/TDC-Studio-Windows.zip), [macOS](https://github.com/TUTODECODE-FR/tdc-sdk/releases/latest/download/TDC-Studio-macOS.dmg), [Linux](https://github.com/TUTODECODE-FR/tdc-sdk/releases/latest/download/TDC-Studio-Linux.tar.gz). Toutes les versions et leurs empreintes SHA-256 : [Releases](https://github.com/TUTODECODE-FR/tdc-sdk/releases).
+Dernière version : [Windows](https://github.com/TUTODECODE-FR/tdc-sdk/releases/latest/download/TDC-Studio-Windows.zip), [macOS](https://github.com/TUTODECODE-FR/tdc-sdk/releases/latest/download/TDC-Studio-macOS.dmg), [Linux](https://github.com/TUTODECODE-FR/tdc-sdk/releases/latest/download/TDC-Studio-Linux.tar.gz). Toutes les versions et leurs empreintes SHA-256 : [Releases](https://github.com/TUTODECODE-FR/tdc-sdk/releases).
 
-L'éditeur propose un formulaire guidé, un éditeur avec diagnostic de syntaxe en direct, la signature des cours (Ed25519), un choix d'icônes et un aperçu identique à ce que verra l'élève dans T2DECODE.
+L'éditeur propose un formulaire guidé, un éditeur avec diagnostic de syntaxe en direct, un choix d'icônes et un aperçu Markdown.
 
 ## Extension VS Code
 
@@ -58,19 +58,15 @@ Extraits disponibles dans un fichier `.tdc` (taper le préfixe puis `Tab`) :
 
 | Préfixe | Génère |
 | :--- | :--- |
-| `tdc-course` | un squelette de cours complet (métadonnées, module, questionnaire) |
-| `tdc-module` | un chapitre avec sa durée et son contenu Markdown |
-| `tdc-quiz` | un bloc de questionnaire |
-| `tdc-question` | une question avec options, bonne réponse et explication |
-| `tdc-codeblock` | un bloc de code ou un exercice pratique |
-| `tdc-category-custom` | une catégorie personnalisée |
+| `course` | un squelette de cours (métadonnées, module, question) |
+| `module` | un module avec sa durée et son contenu Markdown |
+| `question` | une question avec bonne réponse, mauvaise réponse et explication |
 
 ## Outil en ligne de commande
 
 ```bash
-./tdc check mon_cours.tdc                            # vérifier la syntaxe (lignes en erreur)
-./tdc info mon_cours.tdc                             # métadonnées et état de la signature
-./tdc convert-json ancien_cours.json -o mon_cours.tdc   # convertir un ancien cours JSON
+./tdc check mon_cours.tdc                          # vérifier la syntaxe
+./tdc json2tdc ancien_cours.json -o mon_cours.tdc   # convertir un ancien cours JSON
 ```
 
 ## Exemple de cours
@@ -94,8 +90,10 @@ Ansible automatise sans agent, en passant par OpenSSH.
 
     quiz {
       question "Quel protocole Ansible utilise-t-il par défaut pour joindre les machines ?" {
-        options: ["SSH", "Telnet", "RDP", "SNMP"]
-        correctAnswer: 0
+        + "SSH"
+        - "Telnet"
+        - "RDP"
+        - "SNMP"
         explanation: "Ansible n'installe pas d'agent : il passe par OpenSSH."
       }
     }

@@ -208,7 +208,7 @@ function createHoverProvider() {
     'question': new vscode.MarkdownString('**`question "Énoncé" { ... }`**\n\nQuestion interactive avec `options: [...]`, `correctAnswer: 0` et `explanation: "..."`.'),
     'category custom': new vscode.MarkdownString('**`category custom "id" { label: "..." color: mint icon: Rocket }`**\n\nDéclare une catégorie personnalisée auto-contenue pour le partage de cours.'),
     'accent': new vscode.MarkdownString('**`accent: <token>`**\n\nCouleur d\'accent thématique du cours (`creme`, `mint`, `lavande`, `ambre`, `coral`, `sky`, `pink`, `emerald`, `cyan`, `gold`, `linux`).'),
-    'signature': new vscode.MarkdownString('**`signature: "<base64>"`**\n\nSignature cryptographique Ed25519 garantissant l\'authenticité de l\'auteur et l\'intégrité du contenu.'),
+    'signature': new vscode.MarkdownString('**`signature: "<base64>"`**\n\nChamp réservé à une signature Ed25519 de l\'auteur. Aucun outil TUTODECODE ne la vérifie pour l\'instant.'),
     'codeblock': new vscode.MarkdownString('**`codeblock "langage" { ... }`**\n\nBloc de code exécutable ou lab interactif terminal.'),
   };
 
