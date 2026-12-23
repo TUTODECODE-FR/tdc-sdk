@@ -1,0 +1,32 @@
+# Paquet snap de TDC Studio, assemblé à partir de TDC-Studio-Linux.tar.gz de la
+# release GitHub, sans recompiler. .github/workflows/boutiques.yml télécharge ce
+# fichier dans paquets/ et remplace la version.
+name: tdc-studio
+title: TDC Studio
+version: '0'
+summary: Éditeur de cours au format TUTODECODE Script (.tdc)
+description: |
+  TDC Studio sert à écrire des cours, des labs et des QCM au format ouvert
+  TUTODECODE Script (.tdc), avec aperçu, puis à les ouvrir dans T2DECODE.
+  Logiciel libre de l'association TUTODECODE.
+license: GPL-3.0-only
+website: https://tutodecode.org/projets/tdc-studio/
+source-code: https://github.com/TUTODECODE-FR/tdc-sdk
+issues: https://github.com/TUTODECODE-FR/tdc-sdk/issues
+base: core24
+grade: stable
+confinement: strict
+
+platforms:
+  amd64:
+
+apps:
+  tdc-studio:
+    command: tdc_sdk
+    extensions: [gnome]
+    plugs: [home, network]
+
+parts:
+  tdc-studio:
+    plugin: dump
+    source: paquets/
