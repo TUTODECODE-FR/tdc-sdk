@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=TDC Studio
+Comment=Écrire des cours au format TUTODECODE Script (.tdc)
+Exec=tdc-studio
+Icon=${SNAP}/meta/gui/icon.png
+Categories=Development;Education;
+Terminal=false
