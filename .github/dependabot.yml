@@ -1,7 +1,13 @@
 # Propose chaque semaine la mise à jour des actions GitHub épinglées par empreinte de commit.
 version: 2
 updates:
+  - package-ecosystem: "pub"
+    directory: "/TDC-Studio-IDE-App"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 5

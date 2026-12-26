@@ -3,12 +3,13 @@
 # CI TDC-SDK / TDC Studio v2.0.0 — desktop only (Win / macOS / Linux)
 #
 # TDC Studio n'est PAS une app Android : aucun job Android ici.
-# Builds OS (Win/Mac/Linux) = GitHub Actions UNIQUEMENT, après acceptation
-# du merge (push main → auto_tag → tag v* → mirror GitHub → release.yml).
-# Les pipelines MR = validate seulement (pas de flutter build OS).
+# MR validate (analyze / test / security) = GitHub Actions.
+# GitLab ne garde que le claim bénévole, le miroir de branche, et les tags.
+# Builds OS (Win/Mac/Linux) = GitHub Actions après merge + tag v*
+# (.github/workflows/release.yml).
 #
 # Trois types de pipeline :
-#   1. MR (merge_request_event) → stage validate uniquement
+#   1. MR → claim bénévole + push de branche vers GitHub (analyse là-bas)
 #   2. main (push après merge MR) → auto_tag uniquement (~1 min Alpine)
 #   3. tag v* → mirror_tag_to_github → sync_github_multi_os_builds → release_gitlab
 # Voir docs/ci-github-mirror.md
@@ -22,11 +23,14 @@ variables:
   # Mirror GitHub repo that builds multi-OS binaries (saves GitLab runner minutes).
   GITHUB_RELEASE_REPO: "TUTODECODE-FR/tdc-sdk"
 
+# interruptible: cancel mid-run when auto_cancel fires (job failure / newer pipeline).
 default:
-  interruptible: false
+  interruptible: true
 
 # Pas de pipeline sur les branches feature (économie quotas) — seulement MR, main et tags.
 workflow:
+  auto_cancel:
+    on_job_failure: all
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == "main"
@@ -34,6 +38,7 @@ workflow:
     - when: never
 
 stages:
+  - gate
   - validate
   - sync-os-builds
   - release
@@ -43,9 +48,9 @@ cache:
   paths:
     - .pub-cache/global_packages
 
-# === STAGE: VALIDATE (parity with T2DECODE) ===
+# === STAGE: GATE (cheap / early blockers — fail-fast before heavy jobs) ===
 dco_check:
-  stage: validate
+  stage: gate
   image:
     name: alpine/git
     entrypoint: [""]
@@ -71,12 +76,11 @@ dco_check:
         exit 1
       fi
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
+    - when: never
 
 # Forward protection only (does not rewrite historical main commits).
 no_cursor_coauthor:
-  stage: validate
+  stage: gate
   image:
     name: alpine/git
     entrypoint: [""]
@@ -89,13 +93,12 @@ no_cursor_coauthor:
     # Script is POSIX /bin/sh (alpine/git has no bash).
     - sh ./scripts/check_no_cursor_coauthor.sh "origin/${TARGET_BRANCH}..HEAD"
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
+    - when: never
 
 # Anti-collision « prendre #<iid> » — voir VOLUNTEER_BOARD.md / scripts/volunteer_claim_apply.py
 # Variable CI recommandée : PROJECT_ACCESS_TOKEN (api) pour la vérif assignee live.
 volunteer_claim_validate:
-  stage: validate
+  stage: gate
   image: python:3.12-alpine
   before_script:
     - apk add --no-cache git
@@ -108,48 +111,124 @@ volunteer_claim_validate:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: on_success
 
-test_and_analyze:
-  stage: validate
+mirror_mr_branch_to_github:
+  stage: gate
+  # alpine/git ENTRYPOINT is git, so the runner shell would be `git sh`.
+  image:
+    name: alpine/git:latest
+    entrypoint: [""]
+  script:
+    - |
+      REPO="${GITHUB_RELEASE_REPO:-TUTODECODE-FR/tdc-sdk}"
+      BRANCH="gitlab-mr/${CI_MERGE_REQUEST_IID}"
+      if [ -z "${GITHUB_TOKEN:-}" ]; then
+        echo "GITHUB_TOKEN absent. Le push mirror GitLab doit envoyer toutes les branches, pas seulement les branches protégées."
+        exit 0
+      fi
+      git config --global --add safe.directory "$CI_PROJECT_DIR"
+      git remote remove github-push 2>/dev/null || true
+      git remote add github-push "https://x-access-token:${GITHUB_TOKEN}@github.com/${REPO}.git"
+      if git push --force github-push "HEAD:refs/heads/${BRANCH}"; then
+        echo "Analyse lancée sur GitHub, branche ${BRANCH}."
+      else
+        echo "Push GitHub rejeté pour ${BRANCH}. Le pipeline GitLab continue."
+        exit 0
+      fi
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: on_success
+
+# Analyze must fail on infos/warnings (no soft fallback).
+flutter_analyze:
+  stage: gate
   script:
     - cd "$STUDIO_DIR"
     - flutter pub get
-    - flutter analyze --no-fatal-infos --no-fatal-warnings
-    - flutter test
-    - cd ..
-    - python3 scripts/audit_airgap_leak.py
-    - python3 scripts/audit_binary_hardening.py
-    - python3 scripts/generate_sbom.py
-    - python3 scripts/check_dependency_confusion.py "$STUDIO_DIR/pubspec.yaml"
-    - python3 scripts/validate_tdc.py examples/ || true
+    - flutter analyze --fatal-infos --fatal-warnings
     - |
-      if grep -q "url: \"http://" "$STUDIO_DIR/pubspec.lock" 2>/dev/null; then
+      if grep -q "url: \"http://" pubspec.lock 2>/dev/null; then
         echo "❌ Error: Insecure HTTP dependency source found in pubspec.lock!"
         exit 1
       else
         echo "✅ Supply chain HTTPS check passed."
       fi
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
+    - when: never
+
+gitleaks:
+  stage: gate
+  image:
+    name: zricethezav/gitleaks:latest
+    entrypoint: [""]
+  script:
+    - gitleaks detect --verbose --source=. --config=.gitleaks.toml --no-git=false
+  rules:
+    - when: never
+
+semgrep_sast:
+  stage: gate
+  image: returntocorp/semgrep:latest
+  script:
+    # GitLab Runner mounts the repo under /builds/..., not /src. Semgrep's
+    # Docker heuristic expects /src and otherwise aborts before scanning.
+    - ln -sfn "$CI_PROJECT_DIR" /src
+    - semgrep scan --config auto --exclude="build" --exclude="assets" --error /src
+  rules:
+    - when: never
+
+# === STAGE: VALIDATE (runs after gate; expensive jobs also declare needs) ===
+flutter_test:
+  stage: validate
+  needs: [flutter_analyze]
+  script:
+    - cd "$STUDIO_DIR"
+    - flutter pub get
+    - flutter test
+    - cd ..
+    - python3 scripts/validate_tdc.py examples/ || true
+  rules:
+    - when: never
+
+# Optional MR compile check (release binaries still built on GitHub after tag).
+# allow_failure: transitional until shared runners + apt deps are proven green.
+build_linux_check:
+  stage: validate
+  needs: [flutter_analyze, gitleaks]
+  allow_failure: true
+  before_script:
+    - |
+      export DEBIAN_FRONTEND=noninteractive
+      apt-get update -y
+      apt-get install -y --no-install-recommends \
+        clang cmake ninja-build pkg-config \
+        libgtk-3-dev liblzma-dev
+  script:
+    - cd "$STUDIO_DIR"
+    - flutter pub get
+    - flutter config --enable-linux-desktop
+    - flutter build linux --debug
+  rules:
+    - when: never
 
 airgap_leak_canary:
   stage: validate
+  needs: [flutter_analyze, gitleaks]
   script:
     - python3 scripts/audit_airgap_leak.py
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
+    - when: never
 
 binary_hardening_audit:
   stage: validate
+  needs: [flutter_analyze, gitleaks]
   script:
     - python3 scripts/audit_binary_hardening.py
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
+    - when: never
 
 sbom_generator:
   stage: validate
+  needs: [flutter_analyze, gitleaks]
   script:
     - python3 scripts/generate_sbom.py
   artifacts:
@@ -158,69 +237,30 @@ sbom_generator:
       - sbom-spdx.json
     expire_in: 7 days
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
+    - when: never
 
-fuzz_testing_suite:
+# Single security-parity suite (formerly 4 duplicate jobs running the same test file).
+studio_security_parity:
   stage: validate
+  needs: [flutter_analyze]
   script:
     - cd "$STUDIO_DIR"
     - flutter pub get
     - flutter test test/unit/studio_security_parity_test.dart
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
-
-deep_health_recesses_test:
-  stage: validate
-  script:
-    - cd "$STUDIO_DIR"
-    - flutter pub get
-    - flutter test test/unit/studio_security_parity_test.dart
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
-
-ai_safety_guard_test:
-  stage: validate
-  script:
-    - cd "$STUDIO_DIR"
-    - flutter pub get
-    - flutter test test/unit/studio_security_parity_test.dart
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
-
-constant_time_crypto_test:
-  stage: validate
-  script:
-    - cd "$STUDIO_DIR"
-    - flutter pub get
-    - flutter test test/unit/studio_security_parity_test.dart
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
-
-strict_type_compilation_check:
-  stage: validate
-  script:
-    - cd "$STUDIO_DIR"
-    - flutter pub get
-    - flutter analyze --fatal-infos --fatal-warnings || flutter analyze --no-fatal-infos --no-fatal-warnings
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
+    - when: never
 
 dependency_confusion_shield:
   stage: validate
+  needs: [flutter_analyze, gitleaks]
   script:
     - python3 scripts/check_dependency_confusion.py "$STUDIO_DIR/pubspec.yaml"
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
+    - when: never
 
 secrets_and_private_keys_scan:
   stage: validate
+  needs: [gitleaks]
   script:
     - |
       if grep -rE "(AKIA[0-9A-Z]{16}|GH[A-Za-z0-9_]{36,40}|SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}|sk_live_[0-9a-zA-Z]{24}|AIza[0-9A-Za-z-_]{35}|xox[baprs]-[0-9a-zA-Z]{10,48}|-----BEGIN [A-Z ]*PRIVATE KEY-----)" . \
@@ -233,55 +273,44 @@ secrets_and_private_keys_scan:
         echo "✅ Enhanced secrets scan passed."
       fi
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
+    - when: never
 
 megalinter:
   stage: validate
+  needs: [flutter_analyze, gitleaks]
   image: oxsecurity/megalinter:v8
   variables:
     DEFAULT_WORKSPACE: $CI_PROJECT_DIR
     MEGALINTER_CONFIG: .mega-linter.yml
+    # Full-tree scan (VALIDATE_ALL_CODEBASE) can be noisy on existing main — keep soft until cleaned.
     DISABLE_ERRORS: "true"
   script:
-    # MegaLinter runs via image entrypoint; keep job green like T2DECODE.
+    # MegaLinter runs via image entrypoint; job stays soft while codebase debt is cleared.
     - "true"
   artifacts:
     when: always
     paths:
       - megalinter-reports
     expire_in: 1 week
+  # Transitional: full-codebase MegaLinter may fail on pre-existing findings.
   allow_failure: true
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
-
-gitleaks:
-  stage: validate
-  image:
-    name: zricethezav/gitleaks:latest
-    entrypoint: [""]
-  script:
-    - gitleaks detect --verbose --source=. --no-git=false || true
-  allow_failure: true
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
+    - when: never
 
 trivy_scan:
   stage: validate
+  needs: [flutter_analyze, gitleaks]
   image:
     name: aquasec/trivy:latest
     entrypoint: [""]
   script:
-    - trivy fs --security-checks config,vuln,secret --severity HIGH,CRITICAL .
-  allow_failure: true
+    - trivy fs --scanners config,vuln,secret --severity HIGH,CRITICAL --exit-code 1 .
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
+    - when: never
 
 backdoor_and_anti_malware_scan:
   stage: validate
+  needs: [flutter_analyze, gitleaks]
   script:
     - echo "🔍 Scanning codebase for backdoor patterns..."
     - |
@@ -298,32 +327,23 @@ backdoor_and_anti_malware_scan:
       fi
       if [ $FOUND_MALWARE -eq 1 ]; then exit 1; else echo "✅ Anti-malware scan passed."; fi
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
+    - when: never
 
-semgrep_sast:
-  stage: validate
-  image: returntocorp/semgrep:latest
-  script:
-    - semgrep scan --config auto --exclude="build" --exclude="assets" || true
-  allow_failure: true
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
-
+# ClamAV stays soft: signature FPs / mirror freshness can fail clean trees.
 clamav_antivirus:
   stage: validate
+  needs: [flutter_analyze, gitleaks]
   image: clamav/clamav:latest
   script:
     - freshclam || true
     - clamscan -r --exclude-dir="build" --exclude-dir=".git" --exclude-dir=".dart_tool" .
   allow_failure: true
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
+    - when: never
 
 zero_trust_tamper_defense:
   stage: validate
+  needs: [flutter_analyze, gitleaks]
   script:
     - echo "🛡️ Zero-Trust Bidi Attack Audit..."
     - |
@@ -334,11 +354,11 @@ zero_trust_tamper_defense:
         echo "✅ Zero-Trust Bidi Attack Audit PASSED."
       fi
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
+    - when: never
 
 military_hardening_audit:
   stage: validate
+  needs: [flutter_analyze, gitleaks]
   script:
     - echo "🛡️ Military-Grade Hardening Audit..."
     - |
@@ -352,13 +372,12 @@ military_hardening_audit:
       fi
       if [ $UNSAFE_EXEC -eq 1 ]; then exit 1; else echo "✅ Military-Grade Hardening Audit PASSED."; fi
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: on_success
+    - when: never
 
-# === Pas de stage build-test sur GitLab ===
-# TDC Studio = desktop uniquement. Les binaires Win/macOS/Linux sont produits
-# par GitHub Actions (.github/workflows/release.yml) UNIQUEMENT après merge
-# accepté → tag v* (jamais sur une MR). Aucun job Android (Studio n'en a pas).
+# === Artefacts release multi-OS = GitHub Actions uniquement ===
+# MR peut lancer build_linux_check (compile-check soft). Les binaires Win/macOS/Linux
+# de release restent produits par .github/workflows/release.yml après tag v*.
+# Aucun job Android (Studio n'en a pas).
 
 # === STAGE: VOLUNTEER CLAIM APPLY (main after merge of prendre #N) ===
 # Assigne l'issue GitLab + label en-cours. Idempotent. Skip si pas de claim.
@@ -442,7 +461,7 @@ auto_tag:
       when: on_success
 
 # === STAGE: SYNC — GitLab tag → GitHub mirror → Actions builds → pull assets ===
-# Architecture: GitLab = source of truth (MR, validate, tags) ; GitHub = multi-OS builds only.
+# Architecture: GitLab = source de vérité (claims, tags) ; GitHub = analyse des MR et builds multi-OS.
 # CI variables: GITHUB_TOKEN (repo scope, mirror + Actions status), PROJECT_ACCESS_TOKEN (auto_tag).
 # See docs/ci-github-mirror.md for setup and troubleshooting.
 

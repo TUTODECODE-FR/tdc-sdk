@@ -1,0 +1,30 @@
+name: Analyze
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  flutter:
+    name: Flutter analyze and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # v2.21.0
+        with:
+          channel: stable
+      - name: Analyze
+        working-directory: TDC-Studio-IDE-App
+        run: |
+          flutter pub get
+          flutter analyze --fatal-infos --fatal-warnings
+      - name: Test
+        working-directory: TDC-Studio-IDE-App
+        run: flutter test

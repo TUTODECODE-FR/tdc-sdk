@@ -91,8 +91,7 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
   List<TdcDiagnostic> _diagnostics = [];
   int _formEpoch = 0; // rebuild form fields after import
 
-  int get _questionCount =>
-      _modules.fold(0, (s, m) => s + m.quiz.length);
+  int get _questionCount => _modules.fold(0, (s, m) => s + m.quiz.length);
 
   int get _totalXp => _modules.fold(
         0,
@@ -307,7 +306,8 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                       explanation: q.explanation.isEmpty ? null : q.explanation,
                       choices: [
                         for (var i = 0; i < q.choices.length; i++)
-                          TdcChoice(text: q.choices[i], correct: i == q.correctIndex),
+                          TdcChoice(
+                              text: q.choices[i], correct: i == q.correctIndex),
                       ],
                     ))
                 .toList(),
@@ -431,8 +431,12 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
             style: TextStyle(color: Colors.white70),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
-            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Continuer')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Annuler')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Continuer')),
           ],
         ),
       );
@@ -460,7 +464,8 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
       moduleCount: _modules.length,
       questionCount: _questionCount,
       syntaxOk: !_hasSyntaxError,
-      syntaxMessages: _diagnostics.where((d) => d.isError).map((d) => d.message).toList(),
+      syntaxMessages:
+          _diagnostics.where((d) => d.isError).map((d) => d.message).toList(),
     );
   }
 
@@ -552,7 +557,8 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
 
   void _showSnack(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _showDiagnosticsSheet() {
@@ -563,7 +569,8 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
         if (_diagnostics.isEmpty && !_hasSyntaxError) {
           return const Padding(
             padding: EdgeInsets.all(24),
-            child: Text('✅ Tout est correct', style: TextStyle(color: Color(0xFF10B981))),
+            child: Text('✅ Tout est correct',
+                style: TextStyle(color: Color(0xFF10B981))),
           );
         }
         final check = _buildCheck();
@@ -577,11 +584,14 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
           padding: const EdgeInsets.all(16),
           children: [
             const Text('Diagnostics',
-                style: TextStyle(color: Color(0xFFF5EBDA), fontWeight: FontWeight.bold)),
+                style: TextStyle(
+                    color: Color(0xFFF5EBDA), fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             ...items.map((t) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(t, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                  child: Text(t,
+                      style:
+                          const TextStyle(color: Colors.white70, fontSize: 13)),
                 )),
           ],
         );
@@ -596,9 +606,11 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
         const SingleActivator(LogicalKeyboardKey.keyS, meta: true): _save,
         const SingleActivator(LogicalKeyboardKey.keyS, control: true): _save,
         const SingleActivator(LogicalKeyboardKey.keyO, meta: true): _importFile,
-        const SingleActivator(LogicalKeyboardKey.keyO, control: true): _importFile,
+        const SingleActivator(LogicalKeyboardKey.keyO, control: true):
+            _importFile,
         const SingleActivator(LogicalKeyboardKey.keyN, meta: true): _newProject,
-        const SingleActivator(LogicalKeyboardKey.keyN, control: true): _newProject,
+        const SingleActivator(LogicalKeyboardKey.keyN, control: true):
+            _newProject,
         const SingleActivator(LogicalKeyboardKey.keyE, meta: true): _export,
         const SingleActivator(LogicalKeyboardKey.keyE, control: true): _export,
       },
@@ -611,16 +623,20 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
             title: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF5EBDA).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: const Color(0xFFF5EBDA).withValues(alpha: 0.4)),
+                    border: Border.all(
+                        color: const Color(0xFFF5EBDA).withValues(alpha: 0.4)),
                   ),
                   child: const Text(
                     'TDC Studio',
                     style: TextStyle(
-                        color: Color(0xFFF5EBDA), fontWeight: FontWeight.bold, fontSize: 14),
+                        color: Color(0xFFF5EBDA),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -649,7 +665,8 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                 ),
                 const SizedBox(width: 12),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
                     color: _dirty
                         ? const Color(0xFFF59E0B).withValues(alpha: 0.15)
@@ -659,7 +676,9 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                   child: Text(
                     _saveStatus,
                     style: TextStyle(
-                      color: _dirty ? const Color(0xFFF59E0B) : const Color(0xFF10B981),
+                      color: _dirty
+                          ? const Color(0xFFF59E0B)
+                          : const Color(0xFF10B981),
                       fontSize: 11,
                     ),
                   ),
@@ -678,24 +697,31 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
               ),
               TextButton.icon(
                 onPressed: _newProject,
-                icon: const Icon(Icons.note_add, color: Color(0xFFF5EBDA), size: 18),
-                label: const Text('Nouveau', style: TextStyle(color: Color(0xFFF5EBDA))),
+                icon: const Icon(Icons.note_add,
+                    color: Color(0xFFF5EBDA), size: 18),
+                label: const Text('Nouveau',
+                    style: TextStyle(color: Color(0xFFF5EBDA))),
               ),
               TextButton.icon(
                 onPressed: _importFile,
-                icon: const Icon(Icons.folder_open, color: Color(0xFFF5EBDA), size: 18),
-                label: const Text('Ouvrir', style: TextStyle(color: Color(0xFFF5EBDA))),
+                icon: const Icon(Icons.folder_open,
+                    color: Color(0xFFF5EBDA), size: 18),
+                label: const Text('Ouvrir',
+                    style: TextStyle(color: Color(0xFFF5EBDA))),
               ),
               TextButton.icon(
                 onPressed: _pickTemplate,
-                icon: const Icon(Icons.dashboard_customize, color: Color(0xFFF5EBDA), size: 18),
-                label: const Text('Templates', style: TextStyle(color: Color(0xFFF5EBDA))),
+                icon: const Icon(Icons.dashboard_customize,
+                    color: Color(0xFFF5EBDA), size: 18),
+                label: const Text('Templates',
+                    style: TextStyle(color: Color(0xFFF5EBDA))),
               ),
               IconButton(
                 icon: const Icon(Icons.copy, color: Color(0xFFF5EBDA)),
                 tooltip: 'Copier le code .TDC',
                 onPressed: () {
-                  Clipboard.setData(ClipboardData(text: _editorController.text));
+                  Clipboard.setData(
+                      ClipboardData(text: _editorController.text));
                   _showSnack('Code .TDC copié');
                 },
               ),
@@ -754,13 +780,16 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
         Expanded(
           child: ReorderableListView.builder(
             key: ValueKey('form-$_formEpoch'),
+            buildDefaultDragHandles: false,
             padding: const EdgeInsets.all(20),
             header: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text('1. Informations du Cours',
                     style: TextStyle(
-                        color: Color(0xFFF5EBDA), fontSize: 16, fontWeight: FontWeight.bold)),
+                        color: Color(0xFFF5EBDA),
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),
                 Row(
                   children: [
@@ -769,7 +798,8 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                         controller: _idController,
                         style: const TextStyle(color: Colors.white),
                         decoration: const InputDecoration(
-                            labelText: 'ID du Cours *', border: OutlineInputBorder()),
+                            labelText: 'ID du Cours *',
+                            border: OutlineInputBorder()),
                         onChanged: (_) {
                           _idManuallyEdited = true;
                           _onFormChanged();
@@ -782,7 +812,8 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                         controller: _titleController,
                         style: const TextStyle(color: Colors.white),
                         decoration: const InputDecoration(
-                            labelText: 'Titre du Cours *', border: OutlineInputBorder()),
+                            labelText: 'Titre du Cours *',
+                            border: OutlineInputBorder()),
                         onChanged: (v) {
                           if (!_idManuallyEdited) {
                             _idController.text = _slugify(v);
@@ -799,7 +830,8 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                   maxLines: 2,
                   style: const TextStyle(color: Colors.white),
                   decoration: const InputDecoration(
-                      labelText: 'Description Pédagogique *', border: OutlineInputBorder()),
+                      labelText: 'Description Pédagogique *',
+                      border: OutlineInputBorder()),
                   onChanged: (_) => _onFormChanged(),
                 ),
                 const SizedBox(height: 12),
@@ -809,7 +841,8 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                       child: DropdownButtonFormField<String>(
                         initialValue: _category,
                         decoration: const InputDecoration(
-                            labelText: 'Catégorie', border: OutlineInputBorder()),
+                            labelText: 'Catégorie',
+                            border: OutlineInputBorder()),
                         dropdownColor: const Color(0xFF1E1E1E),
                         items: const [
                           'linux',
@@ -821,7 +854,8 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                           'web',
                           'general',
                         ]
-                            .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                            .map((c) =>
+                                DropdownMenuItem(value: c, child: Text(c)))
                             .toList(),
                         onChanged: (v) {
                           if (v == null) return;
@@ -838,7 +872,8 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                             labelText: 'Niveau', border: OutlineInputBorder()),
                         dropdownColor: const Color(0xFF1E1E1E),
                         items: const ['beginner', 'intermediate', 'advanced']
-                            .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                            .map((c) =>
+                                DropdownMenuItem(value: c, child: Text(c)))
                             .toList(),
                         onChanged: (v) {
                           if (v == null) return;
@@ -854,8 +889,16 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                   children: [
                     Expanded(
                       child: DropdownButtonFormField<String>(
-                        initialValue: const ['15min', '30min', '1h', '2h', '3h', '4h', '6h', '8h']
-                                .contains(_duration)
+                        initialValue: const [
+                          '15min',
+                          '30min',
+                          '1h',
+                          '2h',
+                          '3h',
+                          '4h',
+                          '6h',
+                          '8h'
+                        ].contains(_duration)
                             ? _duration
                             : '2h',
                         decoration: const InputDecoration(
@@ -864,8 +907,18 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                           border: OutlineInputBorder(),
                         ),
                         dropdownColor: const Color(0xFF1E1E1E),
-                        items: const ['15min', '30min', '1h', '2h', '3h', '4h', '6h', '8h']
-                            .map((d) => DropdownMenuItem(value: d, child: Text(d)))
+                        items: const [
+                          '15min',
+                          '30min',
+                          '1h',
+                          '2h',
+                          '3h',
+                          '4h',
+                          '6h',
+                          '8h'
+                        ]
+                            .map((d) =>
+                                DropdownMenuItem(value: d, child: Text(d)))
                             .toList(),
                         onChanged: (v) {
                           if (v == null) return;
@@ -896,13 +949,18 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                         ),
                         dropdownColor: const Color(0xFF1E1E1E),
                         items: const [
-                          DropdownMenuItem(value: 'Terminal', child: Text('Terminal')),
-                          DropdownMenuItem(value: 'Network', child: Text('Network')),
-                          DropdownMenuItem(value: 'Shield', child: Text('Shield')),
-                          DropdownMenuItem(value: 'Cloud', child: Text('Cloud')),
+                          DropdownMenuItem(
+                              value: 'Terminal', child: Text('Terminal')),
+                          DropdownMenuItem(
+                              value: 'Network', child: Text('Network')),
+                          DropdownMenuItem(
+                              value: 'Shield', child: Text('Shield')),
+                          DropdownMenuItem(
+                              value: 'Cloud', child: Text('Cloud')),
                           DropdownMenuItem(value: 'Lock', child: Text('Lock')),
                           DropdownMenuItem(value: 'Code', child: Text('Code')),
-                          DropdownMenuItem(value: 'Server', child: Text('Server')),
+                          DropdownMenuItem(
+                              value: 'Server', child: Text('Server')),
                           DropdownMenuItem(value: 'Book', child: Text('Book')),
                         ],
                         onChanged: (v) {
@@ -932,7 +990,8 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                     TextButton.icon(
                       onPressed: _addModule,
                       icon: const Icon(Icons.add, color: Color(0xFFF5EBDA)),
-                      label: const Text('Chapitre', style: TextStyle(color: Color(0xFFF5EBDA))),
+                      label: const Text('Chapitre',
+                          style: TextStyle(color: Color(0xFFF5EBDA))),
                     ),
                   ],
                 ),
@@ -960,7 +1019,7 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
   Widget _buildModuleCard(int index) {
     final m = _modules[index];
     return Card(
-      key: ValueKey('${m.id}-$index'),
+      key: ValueKey(m.id),
       color: const Color(0xFF1E1E1E),
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -1023,7 +1082,8 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
             const SizedBox(height: 12),
             MarkdownToolbar(
               onWrap: (before, after, {placeholder}) {
-                applyMarkdownWrap(m.contentController, before, after, placeholder: placeholder);
+                applyMarkdownWrap(m.contentController, before, after,
+                    placeholder: placeholder);
                 _onFormChanged();
               },
               onSnippet: (snippet) {
@@ -1074,7 +1134,8 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
             decoration: BoxDecoration(
               color: const Color(0xFF1E1E1E),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFF5EBDA).withValues(alpha: 0.3)),
+              border: Border.all(
+                  color: const Color(0xFFF5EBDA).withValues(alpha: 0.3)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1082,7 +1143,8 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF5EBDA).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(4),
@@ -1094,14 +1156,19 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                               fontWeight: FontWeight.bold)),
                     ),
                     const SizedBox(width: 8),
-                    Text(_level, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                    Text(_level,
+                        style:
+                            const TextStyle(color: Colors.grey, fontSize: 12)),
                     const SizedBox(width: 8),
-                    Text(_duration, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                    Text(_duration,
+                        style:
+                            const TextStyle(color: Colors.grey, fontSize: 12)),
                     const Spacer(),
                     Text(
                       '$_totalXp XP',
                       style: const TextStyle(
-                          color: Color(0xFF10B981), fontWeight: FontWeight.bold),
+                          color: Color(0xFF10B981),
+                          fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
@@ -1109,7 +1176,9 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
                 Text(
                   _courseTitle.isEmpty ? '(Sans titre)' : _courseTitle,
                   style: const TextStyle(
-                      color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -1126,17 +1195,25 @@ class _TdcEditorialScreenState extends State<TdcEditorialScreen>
               children: [
                 Text(m.title,
                     style: const TextStyle(
-                        color: Color(0xFFF5EBDA), fontSize: 18, fontWeight: FontWeight.bold)),
+                        color: Color(0xFFF5EBDA),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 MarkdownBody(
                   data: m.contentController.text,
                   styleSheet: MarkdownStyleSheet(
-                    p: const TextStyle(color: Colors.white, fontSize: 14, height: 1.5),
+                    p: const TextStyle(
+                        color: Colors.white, fontSize: 14, height: 1.5),
                     h1: const TextStyle(
-                        color: Color(0xFFF5EBDA), fontSize: 22, fontWeight: FontWeight.bold),
+                        color: Color(0xFFF5EBDA),
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold),
                     h2: const TextStyle(
-                        color: Color(0xFFF5EBDA), fontSize: 18, fontWeight: FontWeight.bold),
-                    code: const TextStyle(color: Color(0xFFC3E88D), fontFamily: 'monospace'),
+                        color: Color(0xFFF5EBDA),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold),
+                    code: const TextStyle(
+                        color: Color(0xFFC3E88D), fontFamily: 'monospace'),
                   ),
                 ),
                 if (m.quiz.isNotEmpty) ...[

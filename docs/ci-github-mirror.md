@@ -1,6 +1,8 @@
 # Mirroring GitLab → GitHub (TDC-SDK)
 
-GitLab est la **source de vérité** (MR, validation, tags). GitHub sert uniquement aux **builds multi-OS** (Linux, Windows, macOS) via GitHub Actions — **aucun `flutter build linux/windows/macos` sur les runners GitLab**.
+GitLab est la **source de vérité** (MR, tags). GitHub Actions fait l'analyse des MR et les builds multi-OS. Aucun `flutter test` ni `flutter build` sur les runners GitLab.
+
+**Quota** : l'analyse des MR (tests, lint, CodeQL, Gitleaks) tourne sur GitHub Actions. GitLab ne lance plus ces jobs. Un job court pousse la branche `gitlab-mr/<iid>` si `GITHUB_TOKEN` est défini. Les builds Flutter multi-OS restent dans `release.yml`, déclenché par un tag, sans artefacts d'analyse.
 
 ## Flux automatique : merge MR → release
 
@@ -27,7 +29,7 @@ GitLab est la **source de vérité** (MR, validation, tags). GitHub sert uniquem
 
 | Déclencheur | Stages exécutés | Impact quota GitLab |
 |-------------|-----------------|---------------------|
-| **MR** (`merge_request_event`) | `validate` uniquement (DCO, analyze, tests, audits…) | Modéré — pas de build OS |
+| **MR** (`merge_request_event`) | claim bénévole + push de la branche vers GitHub | Quelques secondes |
 | **main** (push après merge) | `sync-os-builds` → `auto_tag` seul | Minimal (~1 min) |
 | **tag** `v*` | `sync-os-builds` + `release` (mirror → sync → release_gitlab) | Faible — attente curl, pas de compile Flutter OS |
 
