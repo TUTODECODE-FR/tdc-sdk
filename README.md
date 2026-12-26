@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://tutodecode.org"><img src="TDClogo.png" width="112" height="112" alt="TDC Studio"></a>
+<a href="https://tutodecode.org"><img src="docs/images/banniere.jpg" width="100%" alt="TDC Studio : Écris tes propres cours au format .tdc"></a>
 
 <h1>TUTODECODE / TDC Studio</h1>
 
