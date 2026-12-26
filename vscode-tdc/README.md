@@ -1,4 +1,6 @@
-# 🎨 Extension VS Code : TUTODECODE Script (`.tdc`)
+<p align="center"><img src="icon.png" width="96" height="96" alt="TUTODECODE"></p>
+
+# Extension VS Code : TUTODECODE Script (`.tdc`)
 
 [![Version](https://img.shields.io/badge/version-1.0.1-blue.svg)]()
 [![DSL Version](https://img.shields.io/badge/TDC--DSL-v2.0-emerald.svg)](https://gitlab.com/tutodecode-org/tdc-sdk)

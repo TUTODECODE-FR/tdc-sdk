@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.png" width="96" height="96" alt="TDC Studio"></p>
+
 # TDC Studio
 
 Application Flutter unifiée pour éditer les contenus TUTODECODE au format `.tdc`.
